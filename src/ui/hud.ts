@@ -17,6 +17,9 @@ export function updateHud(w:World,r:Run){
  instruments(w,f,target,r.guide,seatsUsed(h),`${t.score.toLocaleString()} <span class="t-body must">×${t.streak.toFixed(1)} · ${t.marks}/3</span>`,`Day ${t.day} · ${clock(d)} · ${Math.ceil(h.fuelL)} L`,h.fuelL/H.tankL,h.hull,h.wounded||h.tired?`${h.wounded} hurt · ${h.tired} tired`:'',c?tone(c):C.mint)
  html('calls',list.length?`<div class="p-ink board"><div class="row sp mut"><span>${icon('radio')} ${list.filter(q=>q.kind==="reinforce").length>1?"Who do you promise?":"Calls · # promise"}</span><span>Flight　 Left</span></div>${list.slice(0,5).map((q,i)=>row(q,i,r)).join('')}${list.length>5?'+'+(list.length-5)+' more':''}</div>`:'')
  html('radio',r.until>d.t?panel(r.notice):'')
+ const hzd=r.haz
+ html('hazard',hzd.warning?panel(icon('warn',24,C.red)+hzd.warning+' · '+(f.low?'Low':'Clear above')):'')
+ html('gun',hzd.lock?btn(hzd.door?'Pin '+Math.floor(hzd.aim/3*100)+'%':'Hold F · Pin','fire','red'):'')
  const camp=d.camps[h.at],post=d.posts.find(p=>p.id===h.at)
  let action=''
  if(r.wait)action=panel((r.transfer||'Fuel van')+' · '+Math.ceil(r.busy||r.wait)+' s')

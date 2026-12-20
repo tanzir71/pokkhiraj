@@ -17,7 +17,7 @@ hud.innerHTML=`<div id="place" class="abs p-ink col"></div>
 <div id="nav" class="abs"></div><div id="radio" class="abs"></div>
 <div id="stick" class="abs p-slot"><span class="p-paper"></span></div>
 <div id="touch" class="abs col g4"></div><div id="help" class="abs p-ink row g12">WASD or arrows · Shift altitude · Space brake · M map · Tap destination to guide</div>
-<div id="action" class="abs"></div><div id="alerts" class="abs"></div>`
+<div id="action" class="abs"></div><div id="gun" class="abs"></div><div id="hazard" class="abs"></div><div id="alerts" class="abs"></div>`
 const mini=document.querySelector<HTMLCanvasElement>('#mini canvas')!.getContext('2d')!
 export let map:HTMLCanvasElement
 export function prepareMap(w:World){

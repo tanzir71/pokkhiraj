@@ -47,6 +47,7 @@ sea.fill(8, 2 * N)
 const planes = manifest.regionFile.planes
 const regionKeys = Object.fromEntries(planes.map((p, i) => [p, i * 65536]))
 export class World {
+  homes:Point[]=[]
   front=fronts.find(f=>f.key==='chengi')!
   season:keyof typeof SEASONS = 'autumn'
   private chunks = new Map<number, Uint8Array>()

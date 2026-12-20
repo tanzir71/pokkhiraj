@@ -39,3 +39,13 @@ export function steer(f:Flight,goal?:Point){
  }
  return {x,y,manual}
 }
+export const trigger={held:false,mouse:false,x:0,y:0}
+addEventListener('pointerdown',e=>{
+ const fire=(e.target as HTMLElement).closest('[data-do="fire"]')
+ if(fire||(e.pointerType==='mouse'&&e.button===0&&!(e.target as HTMLElement).closest('button,a,.box'))){
+ trigger.held=true;trigger.mouse=!fire;trigger.x=e.clientX;trigger.y=e.clientY
+ }
+})
+addEventListener('pointermove',e=>{if(trigger.mouse){trigger.x=e.clientX;trigger.y=e.clientY}})
+for(const ev of ['pointerup','pointercancel','blur'])addEventListener(ev,()=>{trigger.held=trigger.mouse=false})
+

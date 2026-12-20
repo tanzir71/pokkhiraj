@@ -25,3 +25,11 @@ Changes and assumptions. Landing sites are numbered on the map. Choose parking o
 
 Next. Hazards, hull, smoke and defensive door gun.
 
+## 4. Add warnings, hull damage and defensive fire
+
+Power lines, masts, kilns, low-altitude collisions, warning lines, smoke, nests, pinning, hull repair and spare aircraft. Resumed and departed on a call without console errors.
+
+Changes and assumptions. Smoke only is in pause. Shooting checks nearby homes from the terrain generator. A 220 m clearing around posts keeps buildings away from nests. Tracers are visual only and nobody is targeted. Fixed wind for now.
+
+Next. Side missions, sling, winch and traffic.
+

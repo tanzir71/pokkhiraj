@@ -79,4 +79,7 @@ button:hover,button:focus-visible{outline:2px solid var(--mint);outline-offset:2
 #screen.map .box,#screen.morning .box{max-width:41vw}
 #screen.map .btn,#screen.morning .btn{flex:none}
 @media(max-width:900px){.mapface img{max-width:46vw}#screen.map .box,#screen.morning .box{max-width:48vw}.map .btn,.morning .btn{white-space:normal}}
+#hazard{top:22%;left:18px;color:var(--red);pointer-events:none}
+#hazard .box{flex-direction:row;padding:0 6px}
+#gun{bottom:160px;right:24px}
 

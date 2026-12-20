@@ -1,3 +1,4 @@
+import {perimeter,hazards} from './hazards'
 import {newTour} from '../dispatch/tour'
 import {startDay,tick,act,lowFuel,leg,spec,calls,kgAboard,slowNow,seatsUsed,siteOf,postOf} from '../dispatch/front'
 import {type Tour,type Day,type Event} from '../dispatch/types'
@@ -8,7 +9,7 @@ import {T} from '../ui/text.en'
 
 export function begin(front:Front,tour:Tour){
  const D=startDay(front,tour)
- return {T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'morning',walk:0,expanded:false,origin:front.key}
+ return {haz:perimeter(front),T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'morning',walk:0,expanded:false,origin:front.key}
 }
 export type Run=ReturnType<typeof begin>
 export const fresh=(front:Front,seed:string)=>begin(front,newTour({front:front.key,seed,season:'autumn'}))
@@ -44,7 +45,7 @@ export function service(w:World,r:Run,op:string){
  else return
  r.transfer=op;r.wait=r.busy
 }
-export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean}){
+export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean,fire?:boolean,aim?:import('../world/world').Point}){
  const {D,T:t,f}=r,h=D.heli,front=w.front,H=spec(t)
  if(r.phase==='transfer'){
  if(input.manual)r.guide=false
@@ -55,6 +56,9 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean}){
  }
  for(const e of tick(front,t,D,dt))radio(w,r,e)
  if(D.over)return true
+ hazards(w,r,!!input.fire,input.aim)
+ if(r.haz.hit){say(r,r.haz.hit);r.haz.hit=''}
+ if(D.over||f!==r.f)return true
  if(r.busy>0){
  r.busy=Math.max(0,r.busy-dt)
  r.walk=(r.transfer==='unload'?-1:r.transfer==='board'?1:0)*(1-r.busy/r.wait)

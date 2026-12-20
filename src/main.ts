@@ -1,3 +1,6 @@
+import {Effects,registerHomes} from './render/hazards'
+import {perimeter} from './sim/hazards'
+import {trigger} from './ui/input'
 import {planning} from './ui/planning'
 import {aircraft} from './sim/flight'
 import {Timer} from 'three'
@@ -19,7 +22,7 @@ import {makeSaves,autosave} from './dispatch/save'
 
 document.head.appendChild(document.createElement('style')).textContent=panelCss()
 const w=new World(),saves=makeSaves(),timer=new Timer()
-let view:Scene,r:Run,last:Run['f'],render:Run['f'],acc=0,update=0,mode='loading'
+let effects:Effects,view:Scene,r:Run,last:Run['f'],render:Run['f'],acc=0,update=0,mode='loading'
 const save=autosave(saves,()=>r&&mode!=='loading'&&!r.T.over?r:null)
 function display(m:string,s=''){
  mode=m;screen.className=m;screen.innerHTML=s
@@ -29,15 +32,21 @@ function display(m:string,s=''){
 function title(){display('title-screen',ui.title(saves))}
 function play(){update=0;display('play')}
 function pause(){
- display('pause',panel(ui.heading('Paused')+btn('Resume','play','mustard')+btn('Flight map','map')+btn('Save and quit','quit')+r.log.slice(0,4).join('<br>')))
+ display('pause',panel(ui.heading('Paused')+btn('Resume','play','mustard')+btn('Flight map','map')+btn('Smoke only · '+(r.T.guns==='smoke'?'On':'Off'),'smoke')+btn('Save and quit','quit')+r.log.slice(0,4).join('<br>')))
 }
 async function enter(run:Run){
  display('loading',panel('Preparing the flight…'))
  try{
- view??=new Scene(w)
+ view??=new Scene(w);effects??=new Effects(view.scene)
  w.season=run.T.season
  await Promise.all([w.prepareFront(fronts.find(f=>f.key===run.T.front)!),w.prepare(run.f.x,run.f.z)])
- r=run;last={...r.f};render={...r.f}
+ r=run;r.haz??=perimeter(w.front);registerHomes(w)
+ if(r.haz.grace>0){
+ const p=r.f,x=p.x-200*Math.sin(p.yaw),z=p.z-200*Math.cos(p.yaw)
+ if(w.inside(x,z)){p.x=x;p.z=z}
+ p.vx=p.vz=p.speed=0;p.up=34;p.y=w.ground(p.x,p.z)+34;r.haz.safe=3
+ }
+ last={...r.f};render={...r.f}
  await view.init(r.f)
 
  prepareMap(w)
@@ -54,7 +63,14 @@ function act(a:string){
  if(mode==='loading')return
  if(a==='title'||a==='quit'){save.now();title();return}
  if(a==='new'){void enter(fresh(fronts.find(f=>f.key==='chengi')!,newSeed()));return}
- if(a==='resume'){void enter(saves.loadRun() as Run);return}
+ if(a==='resume'){
+ const old=saves.loadRun() as Run
+ if(old.haz?.shots.some(q=>q.active)||old.haz?.door){
+ old.haz.grace=2;old.guide=false
+ for(const q of old.haz.shots)q.active=false
+ }
+ void enter(old);return
+ }
  if(a==='how'){display(a,ui.how());return}
  if(a==='about'){display(a,ui.about());return}
  if(a==='past'){
@@ -81,6 +97,7 @@ function act(a:string){
  else display(a,panel(text+btn('Back','past')))
  return
  }
+ if(a==='smoke'){r.T.guns=r.T.guns==='on'?'smoke':'on';pause();return}
  if(a==='cards'){display(a,ui.upgrades(r));return}
  if(a.startsWith('card')){
  takeCard(r.T,ui.choices(r)[+a.slice(4)]);const {moved}=nextDay(r.T,fronts)
@@ -117,9 +134,12 @@ function frame(){
  const {D,T,f}=r
  acc+=Math.min(.1,timer.getDelta())
  while(acc>=STEP_S&&mode==='play'){
- acc-=STEP_S;Object.assign(last,f)
+ acc-=STEP_S;Object.assign(last,f);if(r.haz.grace>0){r.haz.grace-=STEP_S;continue}
  const input=steer(f,r.guide?siteOf(w.front,D,r.target):undefined)
- const changed=step(w,r,input)
+ const dx=(trigger.x-innerWidth/2)*f.view/innerHeight*Math.SQRT1_2
+ const dy=(trigger.y-innerHeight/2)*f.view/innerHeight*Math.sqrt(1.5)
+ const aim=trigger.mouse?{x:f.x+dx+dy-f.up*.65,z:f.z-dx+dy-f.up*.65}:undefined
+ const changed=step(w,r,{...input,fire:keys.has('KeyF')||trigger.held,aim})
  if(r.phase==='morning'){morning();break}
  if(D.over){
  if(T.over){saves.addRun(summary(T,Date.now()));saves.clearRun();display('over',ui.over(r,w.front))}
@@ -129,7 +149,7 @@ function frame(){
  w.stream(f.x,f.z,f.yaw)
  Object.assign(render,f)
  for(const k of ['x','y','z','yaw','bank','pitch','view'] as const)render[k]=last[k]+(f[k]-last[k])*acc/STEP_S
- view.draw(render,D.t,r.walk,D.heli.teams,v=>v.signals(D))
+ view.draw(render,D.t,r.walk,D.heli.teams,v=>{v.signals(D);effects.draw(v,r)})
  if(D.t>=update){update=r.phase==='transfer'?0:D.t+.1;updateHud(w,r)}
  }
  requestAnimationFrame(frame)
