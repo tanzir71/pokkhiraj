@@ -1,4 +1,4 @@
-export const credits=`<p>Rivers, borders, places and towns: © OpenStreetMap contributors, under the Open Database Licence. <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">Source</a></p>
+export const credits = `<p>Rivers, borders, places and towns: © OpenStreetMap contributors, under the Open Database Licence. <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">Source</a></p>
 <p>Surface water: Source: EC JRC/Google. Pekel et al., High-resolution mapping of global surface water and its long-term changes, Nature 540, 2016</p>
 <p>Land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0</p>
 <p>Elevation: Mapzen terrain tiles, using SRTM, GMTED2010 and ETOPO1. Full text: <a target="_blank" rel="noopener" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Source</a></p>

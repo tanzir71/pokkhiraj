@@ -1,12 +1,24 @@
 export const keyLabels: Record<string, string> = {
-  KeyW:'Up',KeyS:'Down',KeyA:'Left',KeyD:'Right',Space:'Brake',ShiftLeft:'Altitude',KeyM:'Map',KeyF:'Pin',KeyE:'Act',KeyQ:'Release',KeyL:'Lamp',
+  KeyW: 'Up',
+  KeyS: 'Down',
+  KeyA: 'Left',
+  KeyD: 'Right',
+  Space: 'Brake',
+  ShiftLeft: 'Altitude',
+  KeyM: 'Map',
+  KeyF: 'Pin',
+  KeyE: 'Act',
+  KeyQ: 'Release',
+  KeyL: 'Lamp',
 }
 export const prefs = {
   music: true,
   effects: true,
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   clear: false,
-  safe: false, smoke:false, light:matchMedia("(pointer:coarse),(max-width:900px)").matches,
+  safe: false,
+  smoke: false,
+  light: matchMedia('(pointer:coarse),(max-width:900px)').matches,
   keys: {} as Record<string, string>,
 }
 export function apply() {

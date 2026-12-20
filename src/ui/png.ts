@@ -1,11 +1,11 @@
-import {summary} from '../dispatch/tour'
-import {map} from './parts'
-import type {Front} from '../world/world'
-type Summary=ReturnType<typeof summary>
+import { summary } from '../dispatch/tour'
+import { map } from './parts'
+import type { Front } from '../world/world'
+type Summary = ReturnType<typeof summary>
 import { C } from './pixel'
-const TITLE='Pokkhiraj'
+const TITLE = 'Pokkhiraj'
 // A standalone printable export. The in-game share panel stays in the DOM.
-export async function savePNG(r:Summary,front:Front) {
+export async function savePNG(r: Summary, front: Front) {
   await document.fonts.ready
   const c = document.createElement('canvas')
   c.width = 960
@@ -26,8 +26,8 @@ export async function savePNG(r:Summary,front:Front) {
   g.font = '56px "Jersey 10"'
   g.fillText(String(r.score), 456, 52, 208)
   g.textAlign = 'left'
-  const [ox,oz]=front.box
-  const chart=map
+  const [ox, oz] = front.box
+  const chart = map
   if (r.track.length) {
     const xx = r.track.map((p) => p[0]),
       zz = r.track.map((p) => p[1])
@@ -44,7 +44,7 @@ export async function savePNG(r:Summary,front:Front) {
     g.clip()
     g.fillStyle = C.teal
     g.fillRect(24, 68, 432, 162)
-    g.drawImage(chart, ox/s-x,oz/s-z, chart.width*16/s,chart.height*16/s)
+    g.drawImage(chart, ox / s - x, oz / s - z, (chart.width * 16) / s, (chart.height * 16) / s)
     g.beginPath()
     for (const [X, Z] of r.track) g.lineTo(Math.round(X / s - x), Math.round(Z / s - z))
     g.strokeStyle = C.ink

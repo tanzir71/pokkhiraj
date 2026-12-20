@@ -1,8 +1,8 @@
-import {AUDIO} from '../tuning'
-import {type Run} from '../sim/run'
-import type {World} from '../world/world'
-import {conditions} from '../sim/weather'
-import {timeLeft} from '../dispatch/front'
+import { AUDIO } from '../tuning'
+import { type Run } from '../sim/run'
+import type { World } from '../world/world'
+import { conditions } from '../sim/weather'
+import { timeLeft } from '../dispatch/front'
 import { prefs } from '../ui/preferences'
 
 type Channel = { gain: GainNode; source: AudioBufferSourceNode; level: number }
@@ -10,24 +10,34 @@ export class Sound {
   context?: AudioContext
   loops = new Map<string, Channel>()
   buffers = new Map<string, Promise<AudioBuffer>>()
-  motor?:AudioBufferSourceNode
-  rotor?:GainNode
-  shot=0
-  msg=''
-  lastAzan=-1
+  motor?: AudioBufferSourceNode
+  rotor?: GainNode
+  shot = 0
+  msg = ''
+  lastAzan = -1
   init() {
     if (!this.context && typeof AudioContext !== 'undefined') this.context = new AudioContext()
-    if(this.context&&!this.motor){
-      const c=this.context
-      const sound=c.createBuffer(1,c.sampleRate*2,c.sampleRate)
-      const y=sound.getChannelData(0)
-      for(let i=0;i<y.length;i++){
-        const a=i/c.sampleRate*Math.PI*2,p=Math.cos(a*20)
-        y[i]=(.12+.88*((p+1)*.5)**4)*(.38*Math.sin(60*a)+.18*Math.cos(120*a)+.14*Math.sin(220*a)+(Math.random()-.5)*.22)
+    if (this.context && !this.motor) {
+      const c = this.context
+      const sound = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)
+      const y = sound.getChannelData(0)
+      for (let i = 0; i < y.length; i++) {
+        const a = (i / c.sampleRate) * Math.PI * 2,
+          p = Math.cos(a * 20)
+        y[i] =
+          (0.12 + 0.88 * ((p + 1) * 0.5) ** 4) *
+          (0.38 * Math.sin(60 * a) +
+            0.18 * Math.cos(120 * a) +
+            0.14 * Math.sin(220 * a) +
+            (Math.random() - 0.5) * 0.22)
       }
-      this.motor=c.createBufferSource();this.motor.buffer=sound;this.motor.loop=true
-      this.rotor=c.createGain();this.rotor.gain.value=0
-      this.motor.connect(this.rotor).connect(c.destination);this.motor.start()
+      this.motor = c.createBufferSource()
+      this.motor.buffer = sound
+      this.motor.loop = true
+      this.rotor = c.createGain()
+      this.rotor.gain.value = 0
+      this.motor.connect(this.rotor).connect(c.destination)
+      this.motor.start()
     }
     if (this.context?.state === 'suspended') void this.context.resume().catch(() => {})
   }
@@ -84,32 +94,54 @@ export class Sound {
     if (this.context?.state === 'running') void this.context.suspend().catch(() => {})
   }
 
-  tick(){
-    const c=this.context
-    if(!c||!prefs.effects)return
-    const o=c.createOscillator(),g=c.createGain()
-    o.type='square';o.frequency.value=780
-    g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.05)
-    o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.055)
+  tick() {
+    const c = this.context
+    if (!c || !prefs.effects) return
+    const o = c.createOscillator(),
+      g = c.createGain()
+    o.type = 'square'
+    o.frequency.value = 780
+    g.gain.value = 0.035
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.05)
+    o.connect(g).connect(c.destination)
+    o.start()
+    o.stop(c.currentTime + 0.055)
   }
-  update(w:World,r:Run){
-    const c=this.context
-    if(!c||c.state!=='running')return
-    const {D,f,T,haz}=r,wx=conditions(r),fx=prefs.effects
-    this.rotor!.gain.setTargetAtTime(fx?AUDIO.rotorGain*(f.landed?.65:1):0,c.currentTime,.14)
-    this.motor!.playbackRate.setTargetAtTime(AUDIO.rotorHz[f.key]/20*(.95+f.speed*.0007),c.currentTime,.3)
-    if(this.msg!==r.notice){this.tick();this.msg=r.notice}
-    if(fx&&haz.burst>this.shot&&T.guns!=='smoke')this.once('shot',AUDIO.shotGain)
-    this.shot=haz.burst
-    const low=f.up<18,town=low&&w.cell(f.x,f.z,2)===8
-    if(fx&&town&&this.lastAzan!==T.day&&D.t>270){this.once('azan',AUDIO.azanGain);this.lastAzan=T.day}
-    this.loop('rain',wx.rain&&fx?AUDIO.rainGain:0)
-    this.loop('market',town&&fx?AUDIO.marketGain:0)
-    this.loop('water',low&&fx&&w.shore(f.x,f.z)>0?.08:0)
-    if(!f.landed&&fx&&f.up<8&&f.up>1&&this.lastDust+4<D.t){this.once('dust',.07);this.lastDust=D.t}
-    const urgent=D.posts.some(p=>timeLeft(T,D,p)<40)
-    const track=urgent?'urgent':wx.dark?'night':D.posts.some(p=>p.contact)?'busy':'morning'
-    for(const name of ['urgent','night','busy','morning'])this.loop(name,prefs.music&&track===name?AUDIO.scoreGain:0,1,AUDIO.crossfadeS)
+  update(w: World, r: Run) {
+    const c = this.context
+    if (!c || c.state !== 'running') return
+    const { D, f, T, haz } = r,
+      wx = conditions(r),
+      fx = prefs.effects
+    this.rotor!.gain.setTargetAtTime(fx ? AUDIO.rotorGain * (f.landed ? 0.65 : 1) : 0, c.currentTime, 0.14)
+    this.motor!.playbackRate.setTargetAtTime(
+      (AUDIO.rotorHz[f.key] / 20) * (0.95 + f.speed * 0.0007),
+      c.currentTime,
+      0.3,
+    )
+    if (this.msg !== r.notice) {
+      this.tick()
+      this.msg = r.notice
+    }
+    if (fx && haz.burst > this.shot && T.guns !== 'smoke') this.once('shot', AUDIO.shotGain)
+    this.shot = haz.burst
+    const low = f.up < 18,
+      town = low && w.cell(f.x, f.z, 2) === 8
+    if (fx && town && this.lastAzan !== T.day && D.t > 270) {
+      this.once('azan', AUDIO.azanGain)
+      this.lastAzan = T.day
+    }
+    this.loop('rain', wx.rain && fx ? AUDIO.rainGain : 0)
+    this.loop('market', town && fx ? AUDIO.marketGain : 0)
+    this.loop('water', low && fx && w.shore(f.x, f.z) > 0 ? 0.08 : 0)
+    if (!f.landed && fx && f.up < 8 && f.up > 1 && this.lastDust + 4 < D.t) {
+      this.once('dust', 0.07)
+      this.lastDust = D.t
+    }
+    const urgent = D.posts.some((p) => timeLeft(T, D, p) < 40)
+    const track = urgent ? 'urgent' : wx.dark ? 'night' : D.posts.some((p) => p.contact) ? 'busy' : 'morning'
+    for (const name of ['urgent', 'night', 'busy', 'morning'])
+      this.loop(name, prefs.music && track === name ? AUDIO.scoreGain : 0, 1, AUDIO.crossfadeS)
   }
-  lastDust=-10
+  lastDust = -10
 }

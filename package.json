@@ -5,6 +5,8 @@
   "scripts": {
     "build": "tsc --noEmit && vite build && node tools/offline.mjs",
     "dev": "vite",
+    "test": "tsx --test tests/*.test.ts && tsx tests/dispatch.mjs && tsx tests/endurance.mjs",
+    "play": "node tests/browser.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,8 +1,28 @@
+import { prefs } from '../ui/preferences'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import models from '../../public/models/manifest.json'
 import { propMat } from './look'
-const far: Record<string,string> = {mango_tree:'far_tree_a',rain_tree:'far_tree_b',coconut_palm:'far_palm',date_palm:'far_palm',sundari_mangrove:'far_mangrove',keora_mangrove:'far_mangrove',house_tin:'far_house',house_thatch:'far_house',town_block_a:'far_block_a',town_block_b:'far_block_b',town_block_c:'far_block_a'}
+const far: Record<string, string> = {
+  mango_tree: 'far_tree_a',
+  rain_tree: 'far_tree_b',
+  coconut_palm: 'far_palm',
+  date_palm: 'far_palm',
+  sundari_mangrove: 'far_mangrove',
+  keora_mangrove: 'far_mangrove',
+  house_tin: 'far_house',
+  house_thatch: 'far_house',
+  town_block_a: 'far_block_a',
+  town_block_b: 'far_block_b',
+  town_block_c: 'far_block_a',
+}
+const light: Record<string, string> = {
+  far_hill_a: 'far_tree_a',
+  far_hill_b: 'far_tree_b',
+  banana_clump: 'far_palm',
+  bamboo_grove: 'far_tree_b',
+  golpata_nypa: 'far_palm',
+}
 const files = Object.fromEntries(models.map((m) => [m.name, m.file]))
 const loader = new GLTFLoader()
 const library = new Map<string, Promise<THREE.Object3D>>()
@@ -12,7 +32,7 @@ export function load(name: string) {
     p = loader.loadAsync('./models/' + files[name]).then((g) => {
       const obj = g.scene.children[0]
       obj.traverse((o) => {
-        if(o.name==='lower_sit')o.visible=false
+        if (o.name === 'lower_sit') o.visible = false
         if (o instanceof THREE.Mesh) {
           o.material = propMat
           o.castShadow = o.receiveShadow = true
@@ -63,8 +83,8 @@ export class Batches {
   begin() {
     for (const m of this.groups.values()) m.count = 0
   }
-  prop(name:string,x:number,y:number,z:number,ry:number,s:number,high:boolean) {
-    this.put(high && far[name] || name,x,y,z,ry,s)
+  prop(name: string, x: number, y: number, z: number, ry: number, s: number, high: boolean) {
+    this.put((prefs.light && light[name]) || (high && far[name]) || name, x, y, z, ry, s)
   }
   put(name: string, x: number, y: number, z: number, yaw = 0, scale = 1, sz = scale, pitch = 0, roll = 0) {
     let m = this.groups.get(name)
@@ -77,17 +97,17 @@ export class Batches {
       }
       return
     }
-    if(m.count>=m.instanceMatrix.count){
-      const bigger=new THREE.InstancedMesh(m.geometry,propMat,m.count*2)
-      bigger.count=m.count
+    if (m.count >= m.instanceMatrix.count) {
+      const bigger = new THREE.InstancedMesh(m.geometry, propMat, m.count * 2)
+      bigger.count = m.count
       bigger.instanceMatrix.array.set(m.instanceMatrix.array)
-      bigger.castShadow=bigger.receiveShadow=true
-      bigger.frustumCulled=false
+      bigger.castShadow = bigger.receiveShadow = true
+      bigger.frustumCulled = false
       this.scene.remove(m)
       m.dispose()
       this.scene.add(bigger)
-      this.groups.set(name,bigger)
-      m=bigger
+      this.groups.set(name, bigger)
+      m = bigger
     }
     const d = this.dummy
     d.position.set(x, y, z)
@@ -97,10 +117,10 @@ export class Batches {
     m.setMatrixAt(m.count++, d.matrix)
   }
   end() {
-    for (const m of this.groups.values()) {
+    for (const [name, m] of this.groups) {
+      m.castShadow = !prefs.light || !/^(far_|field_|tea|paddy|kash|pond|power_tower)/.test(name)
       m.visible = m.count > 0
       if (m.visible) m.instanceMatrix.needsUpdate = true
     }
   }
 }
-

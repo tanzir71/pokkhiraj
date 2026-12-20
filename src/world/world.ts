@@ -1,9 +1,9 @@
 import manifest from '../../public/world/manifest.json'
 import { SEASONS } from '../tuning'
 import map from '../../public/world/fronts.json'
-export type Front = typeof map.fronts[number] & {open?:boolean}
+export type Front = (typeof map.fronts)[number] & { open?: boolean }
 export type Site = Front['sites'][number]
-export const fronts:Front[] = (map.fronts as Front[]).filter(f=>f.open!==false)
+export const fronts: Front[] = (map.fronts as Front[]).filter((f) => f.open !== false)
 export type Point = { x: number; z: number }
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 export const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x))
@@ -47,10 +47,10 @@ sea.fill(8, 2 * N)
 const planes = manifest.regionFile.planes
 const regionKeys = Object.fromEntries(planes.map((p, i) => [p, i * 65536]))
 export class World {
-  clearings:Point[]=[]
-  homes:Point[]=[]
-  front=fronts.find(f=>f.key==='chengi')!
-  season:keyof typeof SEASONS = 'autumn'
+  clearings: Point[] = []
+  homes: Point[] = []
+  front = fronts.find((f) => f.key === 'chengi')!
+  season: keyof typeof SEASONS = 'autumn'
   private chunks = new Map<number, Uint8Array>()
   private regions = new Map<number, Uint8Array>()
   private pending = new Map<number, Promise<void>>()
@@ -146,26 +146,44 @@ export class World {
     )
   }
 
- async prepareFront(front:Front) {
-   this.front=front
-   const [x,z,u,v]=front.box, jobs=[]
-   for(let i=x>>11;i<=u>>11;i++)for(let j=z>>11;j<=v>>11;j++) jobs.push(this.load(i,j),this.load(i,j,true))
-   await Promise.all(jobs)
- }
- near(x:number,z:number,r:number) {
-   let found:Site|undefined
-   for(const s of this.front.sites){
-     const d=(s.x-x)**2+(s.z-z)**2
-     if(d<r*r){found=s;r=Math.sqrt(d)}
-   }
-   return found
- }
- inside(x:number,z:number){return this.reg('country',x,z)===1}
- ground(x:number,z:number,s=this.shore(x,z),pad:Site|null|undefined=this.near(x,z,48)){
-   const el=this.cell(x,z,0)>128?0:this.cell(x,z,1)*.5
-   const land=s>0?-Math.min(6,.25+s*.16):.15+1.05*sm(0,5,-s)+el*sm(10,60,-s)+(vn(x*.09,z*.09)-.5)*.7*sm(3,14,-s)
-   if(!pad)return land
-   const h=pad.height+1.2
-   return h+(land-h)*sm(32,48,Math.hypot(x-pad.x,z-pad.z))
- }
+  async countries() {
+    const jobs = []
+    for (let x = 0; x < 29; x += 4) for (let z = 0; z < 38; z += 4) jobs.push(this.load(x, z, true))
+    await Promise.all(jobs)
+  }
+  async prepareFront(front: Front) {
+    this.front = front
+    const [x, z, u, v] = front.box,
+      jobs = []
+    for (let i = x >> 11; i <= u >> 11; i++)
+      for (let j = z >> 11; j <= v >> 11; j++) jobs.push(this.load(i, j), this.load(i, j, true))
+    await Promise.all(jobs)
+  }
+  near(x: number, z: number, r: number) {
+    let found: Site | undefined
+    for (const s of this.front.sites) {
+      const d = (s.x - x) ** 2 + (s.z - z) ** 2
+      if (d < r * r) {
+        found = s
+        r = Math.sqrt(d)
+      }
+    }
+    return found
+  }
+  inside(x: number, z: number) {
+    return this.reg('country', x, z) === 1
+  }
+  ground(x: number, z: number, s = this.shore(x, z), pad: Site | null | undefined = this.near(x, z, 48)) {
+    const el = this.cell(x, z, 0) > 128 ? 0 : this.cell(x, z, 1) * 0.5
+    const land =
+      s > 0
+        ? -Math.min(6, 0.25 + s * 0.16)
+        : 0.15 +
+          1.05 * sm(0, 5, -s) +
+          el * sm(10, 60, -s) +
+          (vn(x * 0.09, z * 0.09) - 0.5) * 0.7 * sm(3, 14, -s)
+    if (!pad) return land
+    const h = pad.height + 1.2
+    return h + (land - h) * sm(32, 48, Math.hypot(x - pad.x, z - pad.z))
+  }
 }

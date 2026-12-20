@@ -57,3 +57,11 @@ Changes and assumptions. Original synthesized rotors and dust instead of separat
 
 Next. Run dispatch, unit, browser and play checks. Capture the flight for README, fix issues and publish.
 
+## 8. Verify flight, dispatch, offline play and touch controls
+
+Added flight, hazard, rescue, storage, balance and browser tests. Verified 2,160 plans and 600 tours across 18 fronts. A relay pilot completed 25 days on endurance-214. A slower pilot kept three marks through day two on hijol-5141. All 30 timed guided approaches reached the ring within the 20% estimate tolerance and unloaded one team within six seconds of entering. Timed approaches used active posts and real terrain with wire and mast collisions disabled. The combined strategy lasted 5.63 days against 3.96 for nearest and 3.42 for urgency. Added a real flight capture, About me and local test instructions to the README.
+
+Changes and assumptions. The guide routes around borders. Landing checks use actual prop placement. A reserve truck is queued only when the last usable litre leaves the pumps with no truck due. The radio keeps the two times visible and lists extra calls in the same board. Fixed overlapping touch menus, rooftop lifts and warnings. Desktop and phone-size Chrome flights ran for 60 seconds, then reloaded offline with the same position, score, calls and day. The light view recorded 60 fps, 86 peak draws and 147,840 peak triangles in Chrome emulation, with under 2.5 MB transferred before flight. Desktop Chrome, Edge, Firefox and Playwright WebKit were exercised on Windows. Frame rates varied by browser and load. Save-blocked play, aircraft, night, upgrades, transfers, PNG export and replay passed.
+
+Next. Verify the public deployment. Physical iPhone and Android performance, native Safari, gamepad hardware, a Bangla reader’s review and human balance testing remain outside the automated checks. Search results alone did not establish name, map or setting clearance. The three optional hill fronts remain enabled as supplied.
+
