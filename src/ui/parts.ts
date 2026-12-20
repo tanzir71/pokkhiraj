@@ -28,7 +28,7 @@ export type Destination=Point&{en:string,id:string,kind:string}
 export function instruments(w:World,f:Flight,target:Destination,guide:boolean,people:number,score='0',line='Chengi Valley',fuel=1,hull=1,load='',tone:string=C.mint){
  const here=w.near(f.x,f.z,100)??w.front,h=HELIS[f.key]
  html('place',name(here)+`<span class="mut">${line}</span>`)
- html('score',`<span class="t-head">${score}</span>`)
+ html('score',`<span class="t-head">${score}</span>`+btn(icon('pause')+'<span class="sr">Pause</span>','pause','slot'))
  const seats=Array.from({length:h.seats},(_,i)=>`<i style="background:${i<people?C.mint:C.raise};margin-left:${i%5?0:4}px"></i>`).join('')
  html('helm',`<div class="row sp g8"><span class="t-title">${h.en}</span><span>${Math.round(f.speed*FLY.shownKmhPerMps)} km/h</span><span style="color:${f.safe?C.sky:C.red}">${f.landed?'Landed':f.low?'Low':'High'}</span></div>
  <div class="row g4">${icon('fuel')}${bar(fuel,C.mustard,12)} ${icon('shield')}${bar(hull,C.mint,5)}</div>

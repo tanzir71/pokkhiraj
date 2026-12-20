@@ -3,12 +3,12 @@ import {startDay,tick,act,lowFuel,leg,spec,calls,kgAboard,slowNow,seatsUsed,site
 import {type Tour,type Day,type Event} from '../dispatch/types'
 import {FLY,BURN,FUEL,MAP,STEP_S as dt} from '../tuning'
 import {World,distance,type Front} from '../world/world'
-import {aircraft,fly} from './flight'
+import {aircraft,fly,landable} from './flight'
 import {T} from '../ui/text.en'
 
 export function begin(front:Front,tour:Tour){
  const D=startDay(front,tour)
- return {T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'play',walk:0}
+ return {T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'morning',walk:0,expanded:false,origin:front.key}
 }
 export type Run=ReturnType<typeof begin>
 export const fresh=(front:Front,seed:string)=>begin(front,newTour({front:front.key,seed,season:'autumn'}))
@@ -26,12 +26,18 @@ export function service(w:World,r:Run,op:string){
  const {D,T:t,f}=r,h=D.heli
  if(!f.landed||r.busy||r.wait)return
  const fast=t.kit.includes('fast_crew')?.65:1
- if(op==='board'){
+ if(op==='dump'){act.dump(D,Math.min(100,Math.max(0,h.fuelL-10)));return}
+ if(op==='off'){if(h.teams&&D.camps[h.at]){h.teams--;D.camps[h.at].ready++}return}
+ if(op==='pickup'){
+ const n=act.pickup(w.front,t,D)+act.pickup(w.front,t,D,'tired')
+ if(n){r.busy=FLY.woundedS*fast;say(r,'Nothing flies empty. Take them to camp.')}
+ else return
+ }else if(op==='board'){
  const n=act.board(w.front,t,D)
  if(!n){say(r,'No team ready or too heavy.');return}
  r.busy=FLY.boardS*fast
- }else if(op==='fuel'){
- const n=act.refuel(w.front,t,D,spec(t).tankL)
+ }else if(op==='fuel'||op==='add'){
+ const n=act.refuel(w.front,t,D,op==='add'?100:spec(t).tankL)
  if(!n){say(r,'Tank full, lift limit reached or pump dry.');return}
  r.busy=n/FLY.refuelLps
  }else if(op==='unload')r.busy=fast*FLY.unboardS*Math.max(1,h.teams)
@@ -40,6 +46,13 @@ export function service(w:World,r:Run,op:string){
 }
 export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean}){
  const {D,T:t,f}=r,h=D.heli,front=w.front,H=spec(t)
+ if(r.phase==='transfer'){
+ if(input.manual)r.guide=false
+ if(fly(w,f,dt,input.x,input.y))r.guide=false
+ h.x=f.x;h.z=f.z
+ if(f.landed&&distance(f,front.sites[0])<MAP.ringM)r.phase='morning'
+ return false
+ }
  for(const e of tick(front,t,D,dt))radio(w,r,e)
  if(D.over)return true
  if(r.busy>0){
@@ -51,7 +64,9 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean}){
  const result=act.unload(front,t,D)
  say(r,(result.ev.length?'Promise kept':'Unloaded')+' +'+result.pts)
  }
+ const pickup=r.transfer==='unload'&&postOf(D,h.at)
  r.transfer=''
+ if(pickup)service(w,r,'pickup')
  }
  return false
  }
@@ -66,11 +81,13 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean}){
  if(fly(w,f,dt,input.x,input.y,load,slowNow(D))){say(r,'Border ahead. Turning back.');r.guide=false}
  h.x=f.x;h.z=f.z
  if(!f.landed){
- h.at='';r.metres+=f.speed*dt
+ r.expanded=false;h.at='';r.metres+=f.speed*dt
  const rate=H.burnLps*(BURN.empty+(BURN.full-BURN.empty)*load)*(f.speed<FLY.stationMps?BURN.hover:f.low?1:BURN.high)
  if(!act.burn(D,rate*dt)){
  r.wait=FUEL.fieldS;r.guide=false
- Object.assign(f,aircraft(f,f.key));f.y=Math.max(0,w.ground(f.x,f.z))
+ const spot=nearestField(w,f)
+ Object.assign(f,aircraft(spot,f.key));f.y=Math.max(0,w.ground(f.x,f.z))
+ h.x=f.x;h.z=f.z
  say(r,'Out of fuel. A van is on its way.')
  }
  }else if(!landed){
@@ -80,10 +97,26 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean}){
  act.landed(front,t,D,s.id,r.metres);r.metres=0
  if(D.camps[s.id])act.repair(D)
  if((D.camps[s.id]||postOf(D,s.id))&&(seatsUsed(h)||h.drums))service(w,r,'unload')
+ else if(postOf(D,s.id))service(w,r,'pickup')
+ if(D.camps[s.id])t.parkAt=s.id
  r.target=D.camps[s.id]?calls(front,t,D)[0]?.site||D.plan.posts[0]:Object.keys(D.camps).sort((a,b)=>distance(f,siteOf(front,D,a))-distance(f,siteOf(front,D,b)))[0]
  }
  }
  if(!r.low&&lowFuel(t,D)){say(r,T.radio.low_fuel());r.target=pumps(w,t,D)[0]?.id||'base'}
  r.low=lowFuel(t,D)
  return landed!==f.landed
+}
+function nearestField(w:World,f:Run['f']){
+ for(let radius=0;radius<1500;radius+=24)for(let i=0;i<24;i++){
+ const x=f.x+radius*Math.cos(i*Math.PI/12),z=f.z+radius*Math.sin(i*Math.PI/12)
+ if(w.inside(x,z)&&landable(w,x,z,f.key))return {x,z}
+ }
+ return w.front.sites[0]
+}
+export function promise(w:World,r:Run,index:number){
+ const q=calls(w.front,r.T,r.D)[index]
+ if(!q||q.kind!=='reinforce')return
+ if(act.promise(w.front,r.T,r.D,q.site)){
+ r.target=q.site;say(r,q.en+' · On my way')
+ }else say(r,'Finish your promise first.')
 }

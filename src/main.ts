@@ -1,3 +1,5 @@
+import {planning} from './ui/planning'
+import {aircraft} from './sim/flight'
 import {Timer} from 'three'
 import './ui/pixel.css'
 import './ui/game.css'
@@ -9,9 +11,9 @@ import {updateHud} from './ui/hud'
 import {panelCss} from './ui/pixel'
 import {controls,steer,keys} from './ui/input'
 import * as ui from './ui/screens'
-import {step,service,fresh,begin,type Run} from './sim/run'
+import {step,promise,service,fresh,begin,type Run} from './sim/run'
 import {siteOf} from './dispatch/front'
-import {summary,endDay,takeCard} from './dispatch/tour'
+import {summary,nextDay,endDay,takeCard} from './dispatch/tour'
 import {newSeed} from './dispatch/rng'
 import {makeSaves,autosave} from './dispatch/save'
 
@@ -41,10 +43,13 @@ async function enter(run:Run){
  prepareMap(w)
  view.draw(r.f,r.D.t,r.walk,r.D.heli.teams)
  if(r.phase==='report')display('report',ui.report(r))
+ else if(r.phase==='morning')morning()
+ else if(r.phase==='moved')display('moved',panel(ui.heading('The front moves')+w.front.en+btn('Fly there','transfer','mustard')+btn('Skip flight','skip')))
  else play()
  save.now()
  }catch(e){console.error(e);display('failed',panel('Unable to load flight. Check WebGL and your connection.'+btn('Title','title')))}
 }
+function morning(){r.phase='morning';display('morning',planning(w,r,true));save.now()}
 function act(a:string){
  if(mode==='loading')return
  if(a==='title'||a==='quit'){save.now();title();return}
@@ -78,20 +83,33 @@ function act(a:string){
  }
  if(a==='cards'){display(a,ui.upgrades(r));return}
  if(a.startsWith('card')){
- takeCard(r.T,ui.choices(r)[+a.slice(4)]);r.T.day++
- void enter(begin(w.front,r.T));return
+ takeCard(r.T,ui.choices(r)[+a.slice(4)]);const {moved}=nextDay(r.T,fronts)
+ const run=begin(fronts.find(f=>f.key===r.T.front)!,r.T)
+ if(moved){run.phase='moved';run.f=aircraft(r.f,r.T.heli);run.origin=w.front.key}
+ void enter(run);return
  }
  if(a==='play'||(a==='pause'&&['pause','map'].includes(mode))){play();return}
  if(a==='map'&&['pause','play','map'].includes(mode)){
  if(mode==='map'){play();return}
- display('map',panel(ui.heading('Pick a destination')+w.front.sites.filter(s=>s.kind!=='post'||r.D.plan.posts.includes(s.id)).map(s=>btn(s.en+' · '+(s.kind==='post'?'Post':Math.floor(r.D.fuel[s.id])+' L'),'to:'+s.id,'paper')).join('')+btn('Back','play','mustard')));return
+ display('map',planning(w,r,false));return
+ }
+ if(a==='transfer'){r.phase='transfer';r.guide=true;r.target='base';play();return}
+ if(a==='skip'){r.f=aircraft(r.D.heli,r.T.heli);morning();return}
+ if(a.startsWith('inspect:')){document.getElementById('inspect')!.textContent=siteOf(w.front,r.D,a.slice(8)).en;return}
+ if(a.startsWith('park:')){
+ r.T.parkAt=a.slice(5);const run=begin(w.front,r.T);run.phase='play';run.target=run.D.plan.posts[0];void enter(run);return
  }
  if(a.startsWith('to:')){r.target=a.slice(3);r.guide=true;play();return}
  if(mode!=='play')return
  if(a==='pause')pause()
  if(a==='height')r.f.high=!r.f.high
  if(a==='guide')r.guide=!r.guide
- if(a==='board'||a==='fuel')service(w,r,a)
+ if(a.startsWith('Digit'))promise(w,r,+a.slice(5)-1)
+ if(a==='load')r.expanded=true
+ if(a==='space'&&r.f.landed&&!r.expanded&&!r.D.heli.teams)service(w,r,'board')
+ if(a==='ready'||a==='space')r.expanded=false
+ if(a==='act')service(w,r,'pickup')
+ if(['board','fuel','add','off','dump','pickup'].includes(a))service(w,r,a)
 }
 function frame(){
  timer.update()
@@ -102,6 +120,7 @@ function frame(){
  acc-=STEP_S;Object.assign(last,f)
  const input=steer(f,r.guide?siteOf(w.front,D,r.target):undefined)
  const changed=step(w,r,input)
+ if(r.phase==='morning'){morning();break}
  if(D.over){
  if(T.over){saves.addRun(summary(T,Date.now()));saves.clearRun();display('over',ui.over(r,w.front))}
  else{endDay(T,D);r.phase='report';display('report',ui.report(r));save.now()}
@@ -111,7 +130,7 @@ function frame(){
  Object.assign(render,f)
  for(const k of ['x','y','z','yaw','bank','pitch','view'] as const)render[k]=last[k]+(f[k]-last[k])*acc/STEP_S
  view.draw(render,D.t,r.walk,D.heli.teams,v=>v.signals(D))
- if(D.t>=update){update=D.t+.1;updateHud(w,r)}
+ if(D.t>=update){update=r.phase==='transfer'?0:D.t+.1;updateHud(w,r)}
  }
  requestAnimationFrame(frame)
 }

@@ -17,3 +17,11 @@ Changes and assumptions. Side tasks filtered until milestone 5. Kit cards only. 
 
 Next. Load planning, relief, promises, front changes and flight map.
 
+## 3. Plan loads and move between fronts
+
+Morning start selection, flight map, 18-front rotation, optional ferry flight, promises, weighted loading, evacuations and field fuel recovery. Built and boarded at Dighinala without console errors.
+
+Changes and assumptions. Landing sites are numbered on the map. Choose parking on the morning board. A direct guided transfer may need manual steering around a border. A skip remains available.
+
+Next. Hazards, hull, smoke and defensive door gun.
+

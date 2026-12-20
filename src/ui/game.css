@@ -69,3 +69,14 @@ button:hover,button:focus-visible{outline:2px solid var(--mint);outline-offset:2
 #radio{top:28%;left:32%}
 #action{top:70%}
 }
+#screen.map,#screen.morning{flex-direction:row;background:#0e2a2eaa}
+.mapbox{overflow:hidden}
+.mapface{position:relative}
+.mapface img{max-width:55vw;max-height:86vh;min-width:32vw}
+.pin{background:var(--ink);border:2px solid var(--paper);min-width:26px;height:26px;transform:translate(-50%,-50%)}
+#action:has(.p-paper.box){top:50%;left:32%;max-height:88%;align-items:stretch}
+#action .box{max-height:86vh}
+#screen.map .box,#screen.morning .box{max-width:41vw}
+#screen.map .btn,#screen.morning .btn{flex:none}
+@media(max-width:900px){.mapface img{max-width:46vw}#screen.map .box,#screen.morning .box{max-width:48vw}.map .btn,.morning .btn{white-space:normal}}
+
