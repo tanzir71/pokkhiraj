@@ -1,0 +1,14 @@
+node_modules
+_to_delete
+.DS_Store
+public/world/region
+.env*
+.local*
+test-results/
+playwright-report/
+reference/
+handover/*
+!handover/STATUS.md
+!handover/credits.md
+START_HERE.md
+AGENTS.md
