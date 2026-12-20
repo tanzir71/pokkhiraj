@@ -92,7 +92,7 @@ export function scatterTile(world:World,ox:number,oz:number){
 
  return props
 }
-export function terrain(world: World, ox: number, oz: number) {
+export function terrain(world: World, ox: number, oz: number,light=false) {
   const at = (x: number, z: number) => world.shore(x, z),
     n = tileM / 4 + 1
   const cellAt = (x: number, z: number) => {
@@ -141,6 +141,10 @@ export function terrain(world: World, ox: number, oz: number) {
       P[i * 3 + 2] = Z
       let b = s > 0 ? 0 : biomeAt(X, Z)
       tmp.copy(b ? bio[b] : mud)
+      if(light&&(b===1||b===10)){
+        const palette=['#b1ad68','#a1a86a','#93a271','#809459','#acac80']
+        tmp.set(palette[Math.floor(hash(Math.floor(X/14),Math.floor(Z/21),21)*5)])
+      }
       const k = sm(0, 7, -s)
       tmp.lerpColors(b === 8 ? C('#a9a497') : b === 4 ? C('#7c7559') : sand, tmp, k)
       if (s > -1.2) tmp.lerp(wet, 0.55)

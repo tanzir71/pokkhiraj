@@ -86,4 +86,57 @@ button:hover,button:focus-visible{outline:2px solid var(--mint);outline-offset:2
 label{display:grid;gap:4px}
 input,select,textarea{font:27px/24px 'Jersey 15','Anek Bangla';background:var(--paper);color:var(--ink);border:2px solid var(--shade);padding:4px;min-width:0;user-select:text}
 .cards .btn{height:auto;min-height:42px;white-space:normal}.cards .px{image-rendering:pixelated}
+.settingsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.settingsGrid .btn{height:auto;min-height:40px;white-space:normal}
+#ui{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#rotate{display:none}
+body.safe .call.soon i:first-child{height:10px}
+body.safe .call.late i:first-child{background:transparent;border-left:4px dashed var(--red)}
+body.clear,body.clear .btn,body.clear .t-body,body.clear .t-title,body.clear .t-head{font:700 16px/1.25 "Anek Bangla",sans-serif;letter-spacing:0}
+body.reduce *{animation:none!important}
+.btn{touch-action:manipulation}
+@media(min-width:2201px){#ui{zoom:1.5}}
+@media(min-width:3200px){#ui{zoom:2}}
+@media(max-width:1000px),(pointer:coarse){
+ #action{top:auto;bottom:8px;left:50%;transform:translateX(-50%);gap:2px;max-width:55vw;justify-content:center}
+ #action:has(.p-paper.box){top:48%;bottom:auto;left:32%;transform:translate(-50%,-50%)}
+ #helm{left:12px;bottom:auto;top:70px;max-width:245px}
+ #hazard{top:44%;left:12px}
+ #nav{max-width:40%;z-index:1}
+ #nav button,#action button{white-space:normal;height:auto;min-height:38px}
+ #calls,#action,#touch,#gun{z-index:2}
+ #gun{bottom:88px;right:12px}
+ #touch{right:12px;bottom:36px}
+ #mini{right:130px;bottom:36px}
+ #radio{top:11%;left:48%;max-width:38vw}
+ #alerts{top:65%;max-width:50vw}
+ #alerts .box{max-height:38vh}
+ #place{max-width:30%}
+ .mark{right:14px;bottom:6px}
+}
+@media(max-width:900px) and (orientation:portrait){
+ #rotate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:var(--ink)}
+}
+@media(max-height:520px){
+ #screen{padding:6px 10px 30px}
+ #screen>.box{gap:4px}
+ .title>.must svg{max-height:36px;width:auto}
+ #place{top:4px}
+ #score{top:4px}
+ #calls{top:58px}
+ #calls .btn{padding:0;height:30px;min-width:32px}
+ #helm{top:62px;gap:0;padding:0}
+ #helm .row{height:20px}
+ #hazard{top:138px}
+ #nav .btn,#action .btn,#mini,.settingsGrid .btn{font:18.667px/20px 'Jersey 10'}
+ #action{bottom:12px;max-width:48vw}
+ #mini{bottom:36px;right:114px}
+ #stick{bottom:16px}
+ .board .row{gap:4px}
+ .board .mut .ic{display:none}
+ #radio{left:44%;max-width:30vw;top:12%}
+ #radio .box{padding:0}
+ #help{display:none}
+ .title-screen .options{grid-template-columns:1fr 1fr 1fr;width:min(90vw,486px)}
+}
 

@@ -1,17 +1,49 @@
 # Pokkhiraj (পক্ষীরাজ)
 
-[Play Pokkhiraj in your browser](https://tanzir71.github.io/pokkhiraj/)
+[**Play in your browser**](https://tanzir71.github.io/pokkhiraj/) · [Controls](#controls) · [About me](#about-me)
 
-Fly a Chil helicopter from Khagrachhari, pick up a team at Dighinala, and set down at a fictional post in Bangladesh’s Chengi Valley.
+Pokkhiraj is a helicopter rescue and supply game set in Bangladesh. You have one helicopter, six minutes of daylight and three marks to lose. A post nearby can hold for two minutes. Another is half a minute away and has 38 seconds left. Which one gets the team in your cabin?
 
-Use WASD, the arrow keys or the touch stick. Shift changes altitude. Release the controls over the ring to land. Tap a destination to follow it. The map lets you choose another landing site.
+## Your first flight
+
+Choose **New tour**, leave Chengi Valley and Autumn selected, then open the **Morning board**. Start at Dighinala. Select **Board** to load a team. Watch the radio for the first call. The two times on each row tell you how long the flight takes and how long the post has left.
+
+Tap a call for a guided flight, or steer yourself. High clears obstacles. Low is for approaching a post, landing or lifting someone out. Stop inside the ring and wait for the team to walk out. If there are wounded people aboard, take them to a camp.
+
+You can trade fuel for a second team, promise a post you’re on the way, or move drums to a camp before its pump runs dry. Pick an upgrade after each day. Every third day brings a bigger job, then the front moves.
+
+## Controls
+
+| Action | Keyboard or mouse | Phone in landscape |
+| --- | --- | --- |
+| Fly | WASD or arrows | Left stick |
+| Change altitude | Shift | Go high or Go low |
+| Brake and land | Hold Space | Release the stick |
+| Promise a call | 1–5 | Number beside a call |
+| Drop, collect or lift | E | Action button |
+| Release cargo | Q | Release |
+| Pin a nest with soldiers aboard | Hold F or aim and hold left mouse | Hold Pin |
+| Lamp | L | Pause menu |
+| Flight map | M | Tap the map |
+| Pause | Esc | Pause button |
+
+Progress stays in this browser. **Past tours** lets you export a copy or add records from another device. You can save a PNG of the day’s flight path from Pause. Wait for **Offline copy ready** in Settings before disconnecting.
 
 ## About me
 
-I’m [Tanzir Rahman](https://tanziro.com). I make browser games about moving through Bangladesh. In [Thirteen Rivers](https://tanzir71.github.io/thirteen-rivers/) you travel by boat. In Pokkhiraj you fly over the same rivers and decide where a single helicopter can do the most good.
+I’m [Tanzir Rahman](https://tanziro.com/), a UX and product design engineer. I studied economics and worked with data before I started designing tools for financial analysts.
 
-## Development
+In [Thirteen Rivers](https://tanzir71.github.io/thirteen-rivers/), I put players at the helm of a boat in Bangladesh. Pokkhiraj takes the same map into the air. My favourite design problem here was what to put on the radio. Two numbers side by side give you enough information to change course.
 
-Run `npm ci` and `npm run dev` with Node 24. `npm run build` checks TypeScript and writes the static game to `docs/` for GitHub Pages.
+[Portfolio](https://tanziro.com/) · [More projects](https://github.com/tanzir71)
 
-[Map and asset credits](handover/credits.md)
+## Run locally
+
+Use Node.js 24 and run `npm ci`, then `npm run dev`. The production build uses strict TypeScript, Vite, Three.js and WebGL. Flight advances at 60 fixed steps per second. The game has no backend.
+
+```sh
+npm run build
+npm run preview
+```
+
+GitHub Pages serves the static files in [docs](docs/) from the main branch. The map is simplified for play. All posts, aircraft, operations and events are fictional. [Map, audio and asset credits](handover/credits.md).

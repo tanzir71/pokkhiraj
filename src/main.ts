@@ -1,3 +1,9 @@
+import {Sound} from './audio/sound'
+import {prefs,apply} from './ui/preferences'
+import {settings,labels,bindings} from './ui/settings'
+import {gamepad} from './ui/input'
+import {credits} from './ui/credits'
+import {savePNG} from './ui/png'
 import {Sky} from './render/weather'
 import {flock} from './sim/weather'
 import {cargo,equipment} from './sim/rescue'
@@ -26,9 +32,30 @@ import {makeSaves,autosave} from './dispatch/save'
 
 document.head.appendChild(document.createElement('style')).textContent=panelCss()
 const w=new World(),saves=makeSaves(),timer=new Timer()
+const audio=new Sound()
+let backToGame=false,bind='',ready=false
+Object.assign(prefs,saves.settings());apply()
+function storePrefs(){
+ apply();saves.saveSettings(prefs)
+ if(r)r.T.guns=prefs.smoke?'smoke':'on'
+}
+if(import.meta.env.PROD&&'serviceWorker' in navigator){
+ setTimeout(()=>navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{ready=true}).catch(()=>{}),12000)
+}
+addEventListener('keydown',e=>{
+ if(!bind)return
+ e.preventDefault()
+ if(e.code!=='Escape'){
+ const other=Object.keys(prefs.keys).find(k=>prefs.keys[k]===e.code)
+ if(other)delete prefs.keys[other]
+ prefs.keys[bind]=e.code
+ }
+ bind='';storePrefs();display('keys',bindings())
+},true)
 let sky:Sky,effects:Effects,view:Scene,r:Run,last:Run['f'],render:Run['f'],acc=0,update=0,mode='loading'
 const save=autosave(saves,()=>r&&mode!=='loading'&&!r.T.over?r:null)
 function display(m:string,s=''){
+ if(m==='play')audio.init();else audio.mute()
  mode=m;screen.className=m;screen.innerHTML=s
  hud.hidden=!['play','map','pause'].includes(m)
  keys.clear()
@@ -36,7 +63,7 @@ function display(m:string,s=''){
 function title(){display('title-screen',ui.title(saves))}
 function play(){update=0;display('play')}
 function pause(){
- display('pause',panel(ui.heading('Paused')+btn('Resume','play','mustard')+btn('Flight map','map')+btn('Lamp · '+(r.lamp?'On':'Off'),'lamp')+btn('Smoke only · '+(r.T.guns==='smoke'?'On':'Off'),'smoke')+btn('Save and quit','quit')+r.log.slice(0,4).join('<br>')))
+ display('pause',panel(ui.heading('Paused')+btn('Resume','play','mustard')+btn('Flight map','map')+btn('Lamp · '+(r.lamp?'On':'Off'),'lamp')+btn('Smoke only · '+(r.T.guns==='smoke'?'On':'Off'),'smoke')+btn('Settings','settings')+btn('Save flight PNG','png')+btn('Save and quit','quit')+r.log.slice(0,4).join('<br>')))
 }
 async function enter(run:Run){
  display('loading',panel('Preparing the flight…'))
@@ -44,7 +71,7 @@ async function enter(run:Run){
  view??=new Scene(w);effects??=new Effects(view.scene);sky??=new Sky(view)
  w.season=run.T.season
  await Promise.all([w.prepareFront(fronts.find(f=>f.key===run.T.front)!),w.prepare(run.f.x,run.f.z)])
- r=run;r.birds=flock(w);r.weak??=0;r.lamp??=true;r.gear??=equipment();w.clearings=r.D.plan.tasks.flatMap(t=>t.at?[t.at]:[]);r.haz??=perimeter(w.front);registerHomes(w)
+ r=run;r.T.guns=prefs.smoke?'smoke':'on';r.birds=flock(w);r.weak??=0;r.lamp??=true;r.gear??=equipment();w.clearings=r.D.plan.tasks.flatMap(t=>t.at?[t.at]:[]);r.haz??=perimeter(w.front);registerHomes(w)
  if(r.haz.grace>0){
  const p=r.f,x=p.x-200*Math.sin(p.yaw),z=p.z-200*Math.cos(p.yaw)
  if(w.inside(x,z)){p.x=x;p.z=z}
@@ -64,6 +91,7 @@ async function enter(run:Run){
 }
 function morning(){r.phase='morning';display('morning',planning(w,r,true));save.now()}
 function act(a:string){
+ if(a==="start"||a==="resume"||a.startsWith("park:"))audio.init()
  if(mode==='loading')return
  if(a==='title'||a==='quit'){save.now();title();return}
  if(a==='new'){display('setup',ui.setup(newSeed()));return}
@@ -80,6 +108,16 @@ function act(a:string){
  }
  void enter(old);return
  }
+ if(a==='settings'){if(mode==='pause'||mode==='title-screen')backToGame=mode==='pause';display('settings',settings(ready));return}
+ if(a==='credits'){display('credits',panel(ui.heading('Credits')+credits+btn('Back','title','mustard')));return}
+ if(a.startsWith('toggle:')){
+ const k=a.slice(7) as keyof typeof labels
+ prefs[k]=!prefs[k];storePrefs();display('settings',settings(ready));return
+ }
+ if(a==='defaults'){prefs.keys={};storePrefs();display('keys',bindings());return}
+ if(a==='keys'){display('keys',bindings());return}
+ if(a.startsWith('bind:')){bind=a.slice(5);display('bind',panel('Press a key or Esc to cancel.'));return}
+ if(a==='done'){if(backToGame)pause();else title();return}
  if(a==='how'){display(a,ui.how());return}
  if(a==='about'){display(a,ui.about());return}
  if(a==='past'){
@@ -100,6 +138,7 @@ function act(a:string){
  return
  }
  if(!r)return
+ if(a==='png'){void savePNG({...summary(r.T),track:r.T.track},w.front);return}
  if(a==='share'){
  const text=`Pokkhiraj | ${r.T.score} points · ${r.T.stats.held} posts held · https://tanzir71.github.io/pokkhiraj/`
  if(navigator.share)void navigator.share({text}).catch(()=>{})
@@ -107,7 +146,7 @@ function act(a:string){
  return
  }
  if(a==='lamp'){r.lamp=!r.lamp;if(mode==='pause')pause();return}
- if(a==='smoke'){r.T.guns=r.T.guns==='on'?'smoke':'on';pause();return}
+ if(a==='smoke'){prefs.smoke=!prefs.smoke;storePrefs();pause();return}
  if(a==='cards'){display(a,ui.upgrades(r));return}
  if(a.startsWith('card')){
  takeCard(r.T,ui.choices(r)[+a.slice(4)]);const {moved}=nextDay(r.T,fronts)
@@ -124,7 +163,7 @@ function act(a:string){
  if(a==='skip'){r.f=aircraft(r.D.heli,r.T.heli);morning();return}
  if(a.startsWith('inspect:')){document.getElementById('inspect')!.textContent=siteOf(w.front,r.D,a.slice(8)).en;return}
  if(a.startsWith('park:')){
- r.T.parkAt=a.slice(5);const run=begin(w.front,r.T);run.phase='play';run.target=run.D.plan.posts[0];void enter(run);return
+ r.T.track=[];r.T.parkAt=a.slice(5);const run=begin(w.front,r.T);run.phase='play';run.target=run.D.plan.posts[0];void enter(run);return
  }
  if(a.startsWith('to:')){r.target=a.slice(3);r.guide=true;play();return}
  if(mode!=='play')return
@@ -141,8 +180,8 @@ function act(a:string){
  if(['board','fuel','add','off','dump','pickup'].includes(a))service(w,r,a)
 }
 function frame(){
- timer.update()
- if(mode==='play'&&!document.hidden){
+ timer.update();gamepad(act)
+ if(mode==='play'&&!document.hidden&&!(innerWidth<innerHeight&&innerWidth<=900)){
  const {D,T,f}=r
  acc+=Math.min(.1,timer.getDelta())
  while(acc>=STEP_S&&mode==='play'){
@@ -151,6 +190,9 @@ function frame(){
  const dx=(trigger.x-innerWidth/2)*f.view/innerHeight*Math.SQRT1_2
  const dy=(trigger.y-innerHeight/2)*f.view/innerHeight*Math.sqrt(1.5)
  const aim=trigger.mouse?{x:f.x+dx+dy-f.up*.65,z:f.z-dx+dy-f.up*.65}:undefined
+ if(r.phase==='play'&&(!T.track.length||Math.hypot(T.track.at(-1)![0]-f.x,T.track.at(-1)![1]-f.z)>110)){
+ T.track.push([Math.round(f.x),Math.round(f.z)])
+ }
  const changed=step(w,r,{...input,fire:keys.has('KeyF')||trigger.held,aim})
  if(r.phase==='morning'){morning();break}
  if(D.over){
@@ -161,8 +203,9 @@ function frame(){
  w.stream(f.x,f.z,f.yaw)
  Object.assign(render,f)
  for(const k of ['x','y','z','yaw','bank','pitch','view'] as const)render[k]=last[k]+(f[k]-last[k])*acc/STEP_S
+ if(prefs.reduced){render.bank=render.pitch=0;render.view=135}
  view.draw(render,D.t,r.walk,D.heli.teams,v=>{v.signals(D);effects.draw(v,r);traffic(v,r,effects);sky.draw(v,r)})
- if(D.t>=update){update=r.phase==='transfer'?0:D.t+.1;updateHud(w,r)}
+ if(D.t>=update){update=r.phase==='transfer'?0:D.t+.1;updateHud(w,r);audio.update(w,r)}
  }
  requestAnimationFrame(frame)
 }

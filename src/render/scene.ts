@@ -1,3 +1,4 @@
+import {prefs} from '../ui/preferences'
 import * as T from 'three'
 import {MOOD,C,U} from './look'
 import {Batches} from './models'
@@ -66,7 +67,7 @@ export class Scene {
  }
  const until=performance.now()+MAP.queueMs
  while(this.queue.length&&(initial?this.queue.at(-1)!.d<200:performance.now()<until)){
- const job=this.queue.pop()!,t=terrain(this.world,job.x,job.z)
+ const job=this.queue.pop()!,t=terrain(this.world,job.x,job.z,prefs.light)
  this.tiles.set(job.key,t)
  if(t.terr.visible)this.scene.add(t.terr)
  }
@@ -130,9 +131,10 @@ export class Scene {
  b.begin()
  for(const tile of this.tiles.values()){
  for(const p of tile.props){
+ if(prefs.light&&p.name.startsWith("field_"))continue
  const dx=p.x-X,dz=p.z-Z
  if(Math.abs((dx-dz)*.707)>w*.5+10||Math.abs((dx+dz-2*(p.y+5-Y))*.408)>h*.5+14)continue
- b.prop(p.name,p.x,p.y,p.z,p.ry,p.s,this.phone||f.up>19||dx*dx+dz*dz>6400)
+ b.prop(p.name,p.x,p.y,p.z,p.ry,p.s,prefs.light||f.up>19||dx*dx+dz*dz>6400)
  }}
  const s=this.world.near(x,z,260)
  this.landing.zone.visible=!!s

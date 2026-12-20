@@ -49,3 +49,11 @@ Changes and assumptions. Chil is the starter. The other birds appear as cards. Q
 
 Next. Audio, offline mode, phone controls, settings, sharing and credits.
 
+## 7. Add Suno music, offline play, settings and sharing
+
+Built an offline copy with an isolated worker cache, 4 music cues edited from two Suno takes, licensed ambient recordings, synthesized rotors and radio, settings, key binding, gamepad basics, phone layouts, PNG export, credits, site metadata and README. Boarded and lifted off without console errors.
+
+Changes and assumptions. Original synthesized rotors and dust instead of separate licensed samples. Sharing uses the day’s map. The README capture waits for milestone 8 under the no-screenshot rule. No physical phones available in this workspace.
+
+Next. Run dispatch, unit, browser and play checks. Capture the flight for README, fix issues and publish.
+

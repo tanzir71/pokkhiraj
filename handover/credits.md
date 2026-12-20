@@ -18,4 +18,16 @@ Show the first block on the credits screen. Keep the short line on the title scr
 
 The baked map is made from OpenStreetMap data, so anyone may ask for that data. The extracts are kept with Thirteen Rivers.
 
-Add here: each sound and its licence, and how the music was made.
+## Music and sound
+
+Over the Chengi was generated for Pokkhiraj with Suno. Two instrumental takes were edited into four crossfading cues for morning, busy flights, night and urgent calls. Each cue runs longer than two minutes. The helicopter rotors and radio clicks are original Web Audio synthesis. Rotor wash uses filtered noise made with FFmpeg. These effects have no third-party samples.
+
+Field recordings from Wikimedia Commons. Converted to mono MP3. Ambient loops use up to the first 25 seconds. The gunshot is a short faded excerpt. The azan is the complete recording, played quietly near towns.
+
+- Water · Waves by Dsw4 · Public domain · https://commons.wikimedia.org/wiki/File:Waves.ogg
+- Rain · Rain and thunder by Caesar · Public domain · https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg
+- Market · Flea market in the rain by stephan · Public domain · https://commons.wikimedia.org/wiki/File:Flea_market_in_the_rain.ogg
+- Gunfire · Gunshots 8 by aradlaw · Public domain · https://commons.wikimedia.org/wiki/File:Gunshots_8.ogg
+- Horn · Blümlisalp Horn by Nachtbold · CC0 1.0 · https://commons.wikimedia.org/wiki/File:Bl%C3%BCmlisalp_Horn.ogg
+
+- Azan by Andrewler · CC BY-SA 4.0, including the transcoded audio · https://commons.wikimedia.org/wiki/File:Azan.ogg

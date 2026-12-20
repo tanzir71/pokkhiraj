@@ -76,3 +76,5 @@ export type Season=keyof typeof SEASONS
 export const HAZARD={warningM:550,spacingM:70,exclusionM:120,shotEveryS:2.6,hitM:5,wireTopM:25,mastTopM:23,chimneyTopM:16,nestM:82,aimM:16,recoverS:2,resumeM:200,passMps:44,treeM:9}
 export const RESCUE={reachM:18,holdM:65,winchS:4,hoverS:7,slingDrag:.75,boatSpeedMps:4.5,clearM:26}
 export const WEATHER={fogUntil:.23,kiteFrom:.46,gustPeriodS:4.2,cloudAboveM:12,squallWarnS:20,dawnUntil:.12,nightSettleS:3}
+export const AUDIO={rotorHz:{doel:27,chil:22,machhranga:20,dhonesh:17,modontak:15},rotorGain:.085,scoreGain:.095,rainGain:.09,marketGain:.075,shotGain:.06,azanGain:.055,crossfadeS:1.6}
+
