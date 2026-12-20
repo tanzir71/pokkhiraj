@@ -16,7 +16,7 @@ hud.innerHTML=`<div id="place" class="abs p-ink col"></div>
 <button id="mini" class="abs p-ink" data-do="map" aria-label="Flight map"><canvas width="64" height="64"></canvas></button>
 <div id="nav" class="abs"></div><div id="radio" class="abs"></div>
 <div id="stick" class="abs p-slot"><span class="p-paper"></span></div>
-<div id="touch" class="abs col g4"></div><div id="help" class="abs p-ink row g12">WASD or arrows · Shift altitude · Space brake · Tap destination to guide</div>
+<div id="touch" class="abs col g4"></div><div id="help" class="abs p-ink row g12">WASD or arrows · Shift altitude · Space brake · M map · Tap destination to guide</div>
 <div id="action" class="abs"></div><div id="alerts" class="abs"></div>`
 const mini=document.querySelector<HTMLCanvasElement>('#mini canvas')!.getContext('2d')!
 export let map:HTMLCanvasElement
@@ -25,7 +25,7 @@ export function prepareMap(w:World){
  map=chart(w,x,z,16,Math.ceil((u-x)/16),Math.ceil((v-z)/16))
 }
 export type Destination=Point&{en:string,id:string,kind:string}
-export function instruments(w:World,f:Flight,target:Destination,guide:boolean,people:number,score='0',line='Chengi Valley',fuel=1,hull=1,load='',tone=C.mint){
+export function instruments(w:World,f:Flight,target:Destination,guide:boolean,people:number,score='0',line='Chengi Valley',fuel=1,hull=1,load='',tone:string=C.mint){
  const here=w.near(f.x,f.z,100)??w.front,h=HELIS[f.key]
  html('place',name(here)+`<span class="mut">${line}</span>`)
  html('score',`<span class="t-head">${score}</span>`)

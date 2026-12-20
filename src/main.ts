@@ -1,56 +1,122 @@
 import {Timer} from 'three'
 import './ui/pixel.css'
 import './ui/game.css'
-import {World,distance} from './world/world'
+import {World,fronts} from './world/world'
 import {Scene} from './render/scene'
-import {aircraft,fly} from './sim/flight'
-import {STEP_S,FLY,MAP} from './tuning'
-import {hud,screen,html,btn,panel,instruments,prepareMap,nearestSite} from './ui/parts'
+import {STEP_S} from './tuning'
+import {hud,screen,btn,panel,prepareMap} from './ui/parts'
+import {updateHud} from './ui/hud'
 import {panelCss} from './ui/pixel'
-import {controls,steer} from './ui/input'
+import {controls,steer,keys} from './ui/input'
+import * as ui from './ui/screens'
+import {step,service,fresh,begin,type Run} from './sim/run'
+import {siteOf} from './dispatch/front'
+import {summary,endDay,takeCard} from './dispatch/tour'
+import {newSeed} from './dispatch/rng'
+import {makeSaves,autosave} from './dispatch/save'
+
 document.head.appendChild(document.createElement('style')).textContent=panelCss()
-const w=new World()
-async function start(){
- const view=new Scene(w),f=aircraft(w.front.sites[0]),last={...f},render={...f}
- await Promise.all([w.prepareFront(w.front),document.fonts.load('700 14px "Anek Bangla"')])
- await view.init(f)
+const w=new World(),saves=makeSaves(),timer=new Timer()
+let view:Scene,r:Run,last:Run['f'],render:Run['f'],acc=0,update=0,mode='loading'
+const save=autosave(saves,()=>r&&mode!=='loading'&&!r.T.over?r:null)
+function display(m:string,s=''){
+ mode=m;screen.className=m;screen.innerHTML=s
+ hud.hidden=!['play','map','pause'].includes(m)
+ keys.clear()
+}
+function title(){display('title-screen',ui.title(saves))}
+function play(){update=0;display('play')}
+function pause(){
+ display('pause',panel(ui.heading('Paused')+btn('Resume','play','mustard')+btn('Flight map','map')+btn('Save and quit','quit')+r.log.slice(0,4).join('<br>')))
+}
+async function enter(run:Run){
+ display('loading',panel('Preparing the flight…'))
+ try{
+ view??=new Scene(w)
+ w.season=run.T.season
+ await Promise.all([w.prepareFront(fronts.find(f=>f.key===run.T.front)!),w.prepare(run.f.x,run.f.z)])
+ r=run;last={...r.f};render={...r.f}
+ await view.init(r.f)
+
  prepareMap(w)
- screen.innerHTML='';hud.hidden=false
- let target=w.front.sites[1],guide=false,aboard=0,walk=0,t=0,acc=0,update=0,radio='Pick up a team at Dighinala'
- controls(a=>{
- if(a==='height')f.high=!f.high
- if(a==='guide')guide=!guide
- if(a==='map')screen.innerHTML=screen.innerHTML?'':panel('<span class="t-head">Set destination</span>'+w.front.sites.map(s=>btn(s.en+' · '+s.kind,s.id,'teal')).join('')+btn('Back','map'))
- const s=w.front.sites.find(p=>p.id===a)
- if(s){target=s;guide=true;screen.innerHTML=''}
- })
- const timer=new Timer();timer.connect(document)
- function frame(){
- timer.update();acc+=Math.min(.1,timer.getDelta())
- while(acc>=STEP_S){
- acc-=STEP_S;t+=STEP_S;Object.assign(last,f)
- const input=steer(f,guide?target:undefined)
- if(input.manual)guide=false
- if(fly(w,f,STEP_S,input.x,input.y,aboard/10)){radio='Border ahead. Turning back.';guide=false}
- if(distance(f,target)<4&&f.landed)guide=false
- const site=w.near(f.x,f.z,MAP.ringM)
- if(f.landed&&site&&((!aboard&&site.kind==='camp')||(aboard&&site.kind==='post'))){
- walk+=STEP_S*(aboard?-1/FLY.unboardS:1/FLY.boardS)
- radio=aboard?'Team leaving':'Team boarding'
- if(Math.abs(walk)>=1){
- aboard=aboard?0:5;walk=0;target=nearestSite(w,f,aboard?'post':'camp')
- radio=aboard?'Take the team to a post':'Team delivered. Pick up another at camp.'
+ view.draw(r.f,r.D.t,r.walk,r.D.heli.teams)
+ if(r.phase==='report')display('report',ui.report(r))
+ else play()
+ save.now()
+ }catch(e){console.error(e);display('failed',panel('Unable to load flight. Check WebGL and your connection.'+btn('Title','title')))}
+}
+function act(a:string){
+ if(mode==='loading')return
+ if(a==='title'||a==='quit'){save.now();title();return}
+ if(a==='new'){void enter(fresh(fronts.find(f=>f.key==='chengi')!,newSeed()));return}
+ if(a==='resume'){void enter(saves.loadRun() as Run);return}
+ if(a==='how'){display(a,ui.how());return}
+ if(a==='about'){display(a,ui.about());return}
+ if(a==='past'){
+ display(a,panel(ui.heading('Past tours')+(saves.runs().map((s,i)=>btn(s.score+' · '+s.days+' days · Fly again','again'+i)).join('')||'No finished tours yet.')+btn('Export','export')+btn('Import history','import')+btn('Back','title','mustard')));return
  }
- }else walk=0
+ if(a==='import'||a==='export'){
+ display(a,panel(ui.heading(a==='export'?'Copy your save':'Add past tours')+'Safari may clear saves after seven days away. Keep a copy.<textarea aria-label="Save code" rows="4"></textarea>'+(a==='import'?btn('Add tours','add','mustard'):'')+btn('Back','past')))
+ if(a==='export'){const area=document.querySelector('textarea')!;area.value=saves.exportAll();area.select()}
+ return
+ }
+ if(a==='add'){
+ const res=saves.importAll(document.querySelector('textarea')!.value)
+ display(a,panel((res.ok?res.added+' tours added':'Invalid save code')+btn('Back','past')));return
+ }
+ if(a.startsWith('again')){
+ const row=saves.runs()[+a.slice(5)]
+ if(typeof row.seed==='string'&&/^[a-z0-9-]{1,32}$/i.test(row.seed))void enter(fresh(w.front,row.seed))
+ return
+ }
+ if(!r)return
+ if(a==='share'){
+ const text=`Pokkhiraj | ${r.T.score} points · ${r.T.stats.held} posts held · https://tanzir71.github.io/pokkhiraj/`
+ if(navigator.share)void navigator.share({text}).catch(()=>{})
+ else display(a,panel(text+btn('Back','past')))
+ return
+ }
+ if(a==='cards'){display(a,ui.upgrades(r));return}
+ if(a.startsWith('card')){
+ takeCard(r.T,ui.choices(r)[+a.slice(4)]);r.T.day++
+ void enter(begin(w.front,r.T));return
+ }
+ if(a==='play'||(a==='pause'&&['pause','map'].includes(mode))){play();return}
+ if(a==='map'&&['pause','play','map'].includes(mode)){
+ if(mode==='map'){play();return}
+ display('map',panel(ui.heading('Pick a destination')+w.front.sites.filter(s=>s.kind!=='post'||r.D.plan.posts.includes(s.id)).map(s=>btn(s.en+' · '+(s.kind==='post'?'Post':Math.floor(r.D.fuel[s.id])+' L'),'to:'+s.id,'paper')).join('')+btn('Back','play','mustard')));return
+ }
+ if(a.startsWith('to:')){r.target=a.slice(3);r.guide=true;play();return}
+ if(mode!=='play')return
+ if(a==='pause')pause()
+ if(a==='height')r.f.high=!r.f.high
+ if(a==='guide')r.guide=!r.guide
+ if(a==='board'||a==='fuel')service(w,r,a)
+}
+function frame(){
+ timer.update()
+ if(mode==='play'&&!document.hidden){
+ const {D,T,f}=r
+ acc+=Math.min(.1,timer.getDelta())
+ while(acc>=STEP_S&&mode==='play'){
+ acc-=STEP_S;Object.assign(last,f)
+ const input=steer(f,r.guide?siteOf(w.front,D,r.target):undefined)
+ const changed=step(w,r,input)
+ if(D.over){
+ if(T.over){saves.addRun(summary(T,Date.now()));saves.clearRun();display('over',ui.over(r,w.front))}
+ else{endDay(T,D);r.phase='report';display('report',ui.report(r));save.now()}
+ }else if(changed)save.now()
  }
  w.stream(f.x,f.z,f.yaw)
  Object.assign(render,f)
  for(const k of ['x','y','z','yaw','bank','pitch','view'] as const)render[k]=last[k]+(f[k]-last[k])*acc/STEP_S
- view.draw(render,t,walk,aboard)
- if(t>=update){update=t+.1;instruments(w,f,target,guide,aboard);html('radio',panel(radio))}
- requestAnimationFrame(frame)
+ view.draw(render,D.t,r.walk,D.heli.teams,v=>v.signals(D))
+ if(D.t>=update){update=D.t+.1;updateHud(w,r)}
  }
- frame()
+ requestAnimationFrame(frame)
 }
-start().catch(e=>{console.error(e);screen.textContent='Could not prepare the valley. Reload with WebGL enabled and a network connection.'})
-
+controls(act)
+timer.connect(document)
+document.fonts.load('700 20px "Anek Bangla"').then(title)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()})
+frame()

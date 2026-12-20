@@ -98,6 +98,25 @@ export class Scene {
  }
  }
  }
+ smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:'#e78b54',flatShading:true,transparent:true,opacity:.62,depthWrite:false}),128)
+ signals(d:import('../dispatch/types').Day){
+ const cloud=this.smoke
+ if(!cloud.parent){this.scene.add(cloud);cloud.frustumCulled=false}
+ cloud.count=0
+ for(const p of d.posts){
+ if(!p.contact)continue
+ const s=this.world.front.sites.find(s=>s.id===p.id)!
+ if(Math.hypot(d.heli.x-s.x,d.heli.z-s.z)>300)continue
+ for(let i=0;i<48;i++){
+ const a=(s.out!+((i%6)-3)*12)*Math.PI/180,u=(d.t*.28+i/48)%1
+ const x=s.x+74*Math.sin(a),z=s.z+74*Math.cos(a)
+ const obj=this.batches.dummy
+ obj.position.set(x+u*6,this.world.ground(x,z)+u*22,z+u*3);obj.scale.setScalar(1+u*3);obj.updateMatrix()
+ cloud.setMatrixAt(cloud.count++,obj.matrix)
+ }
+ }
+ cloud.instanceMatrix.needsUpdate=true
+ }
  draw(f:Flight,t:number,walk:number,aboard:number,extra?:(view:Scene)=>void){
  const {x,y,z,view:h}=f,w=h*innerWidth/innerHeight
  this.stream(x,z,f.vx,f.vz)

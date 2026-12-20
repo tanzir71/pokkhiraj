@@ -9,3 +9,11 @@ Changes and assumptions. Using the tanzir71 account named in the handover. Added
 
 Next. Radio, dispatch, fuel, saves and tour screens.
 
+## 2. Run radio calls and save tours
+
+Ported dispatch, seeded days, radio, timed boarding and refuelling, score, marks, cards, local saves, history, export and import. Opened a tour and flew without console errors.
+
+Changes and assumptions. Side tasks filtered until milestone 5. Kit cards only. Chengi Valley stays active until the next milestone. For now the fuel van meets you under your current position.
+
+Next. Load planning, relief, promises, front changes and flight map.
+

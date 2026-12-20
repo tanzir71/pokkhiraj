@@ -40,3 +40,32 @@ button:hover,button:focus-visible{outline:2px solid var(--mint);outline-offset:2
  #radio{top:32%;max-width:55%}
  #action{top:69%}
 }
+.sr{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#screen.title-screen{align-items:flex-start;padding-left:5%;background:url(/title.jpg) center center/cover}
+.title-screen:before{content:"";position:absolute;inset:0;background:#0e2a2e70}
+.title{position:relative;max-width:94%;max-height:98%;overflow:auto;touch-action:pan-y}
+.title h1 svg{width:min(500px,85vw);display:block}
+.options{width:min(300px,80vw);margin-top:24px}
+.credit{position:absolute;bottom:14px;left:5%;max-width:72%;text-shadow:2px 2px var(--ink)}
+#screen>.box{max-width:min(500px,96vw)}
+#screen a{color:var(--mint)}
+.spacer{flex:1}
+.board{min-width:330px;padding:2px 6px}
+.call{border:0;width:100%;padding:1px 0}
+.call i{width:4px;height:20px;background:var(--tone)}
+.time{color:var(--tone);min-width:48px;text-align:right}
+#action{display:flex;align-items:center;gap:6px}
+#radio{max-width:34%}
+#help{font-family:'Jersey 10'}
+#nav button{max-width:45vw}
+@media(max-height:600px){
+.title{gap:6px}.title h1 svg{width:280px}.options{margin-top:2px;display:grid;grid-template-columns:1fr 1fr;width:360px}
+.credit{bottom:4px}
+#score{top:6px;padding:0 4px}
+#score .t-head{font:27px/24px 'Jersey 15'}
+.board{min-width:255px;padding:0}
+.call{gap:4px}
+.call .t-title{font:18.667px/20px 'Jersey 10'}
+#radio{top:28%;left:32%}
+#action{top:70%}
+}
