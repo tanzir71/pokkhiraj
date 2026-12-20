@@ -1,3 +1,4 @@
+import {conditions,wildlife,flock} from './weather'
 import {equipment,rescue} from './rescue'
 import {perimeter,hazards} from './hazards'
 import {newTour} from '../dispatch/tour'
@@ -10,10 +11,10 @@ import {T} from '../ui/text.en'
 
 export function begin(front:Front,tour:Tour){
  const D=startDay(front,tour)
- return {gear:equipment(),haz:perimeter(front),T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'morning',walk:0,expanded:false,origin:front.key}
+ return {birds:[] as ReturnType<typeof flock>,weak:0,lamp:true,gear:equipment(),haz:perimeter(front),T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'morning',walk:0,expanded:false,origin:front.key}
 }
 export type Run=ReturnType<typeof begin>
-export const fresh=(front:Front,seed:string)=>begin(front,newTour({front:front.key,seed,season:'autumn'}))
+export const fresh=(front:Front,seed:string,season:import('../tuning').Season='autumn')=>begin(front,newTour({front:front.key,seed,season}))
 export const pumps=(w:World,t:Tour,d:Day)=>w.front.sites.filter(s=>d.fuel[s.id]>=1&&leg(w.front,t,d,d.heli,s).litres<=d.heli.fuelL).sort((a,b)=>distance(d.heli,a)-distance(d.heli,b))
 export function say(r:Run,msg:string){
  r.until=r.D.t+5;r.notice=msg;r.log.unshift(msg);r.log.length=Math.min(r.log.length,12)
@@ -85,7 +86,10 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean,fire?
  if(input.manual)r.guide=false
  const landed=f.landed
  const load=kgAboard(h)/H.liftKg
- if(fly(w,f,dt,input.x,input.y,load,slowNow(D),0,h.drums>0)){say(r,'Border ahead. Turning back.');r.guide=false}
+ wildlife(w,r)
+ const wx=conditions(r)
+ const gust=wx.wind*(f.low?.25:1)*Math.SQRT1_2
+ if(fly(w,f,dt,input.x,input.y,load,slowNow(D)*(r.weak?.7:1),gust,h.drums>0,wx.cloud,wx.dark&&!t.kit.includes("lamp")?3:0)){say(r,'Border ahead. Turning back.');r.guide=false}
  h.x=f.x;h.z=f.z
  if(!f.landed){
  r.expanded=false;h.at='';r.metres+=f.speed*dt

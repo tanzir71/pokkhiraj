@@ -56,7 +56,7 @@ export const TWISTS = {
   fog_dawn: { en: 'Fog until nine', seasons: ['winter'], cost: 0 }, squall: { en: 'Nor\'wester crossing', seasons: ['summer'], cost: .1 }, rain: { en: 'Rain all day', seasons: ['monsoon'], cost: 0 },
   heat: { en: 'Hot, thin air', seasons: ['summer'], cost: 0 }, low_cloud: { en: 'Cloud on the hills', seasons: ['monsoon'], cost: .2, kinds: ['hills', 'tea', 'foothill'] }, kites: { en: 'Kite day', seasons: ['winter'], cost: 0 },
   trucks_late: { en: 'Road cut, fuel trucks late', seasons: ['monsoon', 'autumn', 'summer'], cost: .15 }, dry_pump: { en: 'One fuel point is dry', seasons: ['winter', 'summer', 'autumn', 'monsoon'], cost: .2 },
-  quiet_radio: { en: 'Bad radio: no times, only colours', seasons: ['winter', 'summer', 'autumn', 'monsoon'], cost: .35 }, long_night: { en: 'Dark an hour early', seasons: ['winter', 'autumn'], cost: .25 }, birds: { en: 'Geese on the move', seasons: ['winter'], cost: .1 },
+  quiet_radio: { en: 'Bad radio · approximate times', seasons: ['winter', 'summer', 'autumn', 'monsoon'], cost: .35 }, long_night: { en: 'Dark an hour early', seasons: ['winter', 'autumn'], cost: .25 }, birds: { en: 'Geese on the move', seasons: ['winter'], cost: .1 },
 };
 export const SEASONS = { winter: 'Winter', summer: 'Summer', monsoon: 'Monsoon', autumn: 'Autumn' };
 
@@ -75,4 +75,4 @@ export type Bird=keyof typeof HELIS
 export type Season=keyof typeof SEASONS
 export const HAZARD={warningM:550,spacingM:70,exclusionM:120,shotEveryS:2.6,hitM:5,wireTopM:25,mastTopM:23,chimneyTopM:16,nestM:82,aimM:16,recoverS:2,resumeM:200,passMps:44,treeM:9}
 export const RESCUE={reachM:18,holdM:65,winchS:4,hoverS:7,slingDrag:.75,boatSpeedMps:4.5,clearM:26}
-
+export const WEATHER={fogUntil:.23,kiteFrom:.46,gustPeriodS:4.2,cloudAboveM:12,squallWarnS:20,dawnUntil:.12,nightSettleS:3}

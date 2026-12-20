@@ -1,3 +1,5 @@
+import {Sky} from './render/weather'
+import {flock} from './sim/weather'
 import {cargo,equipment} from './sim/rescue'
 import {traffic} from './render/traffic'
 import {Effects,registerHomes} from './render/hazards'
@@ -24,7 +26,7 @@ import {makeSaves,autosave} from './dispatch/save'
 
 document.head.appendChild(document.createElement('style')).textContent=panelCss()
 const w=new World(),saves=makeSaves(),timer=new Timer()
-let effects:Effects,view:Scene,r:Run,last:Run['f'],render:Run['f'],acc=0,update=0,mode='loading'
+let sky:Sky,effects:Effects,view:Scene,r:Run,last:Run['f'],render:Run['f'],acc=0,update=0,mode='loading'
 const save=autosave(saves,()=>r&&mode!=='loading'&&!r.T.over?r:null)
 function display(m:string,s=''){
  mode=m;screen.className=m;screen.innerHTML=s
@@ -34,15 +36,15 @@ function display(m:string,s=''){
 function title(){display('title-screen',ui.title(saves))}
 function play(){update=0;display('play')}
 function pause(){
- display('pause',panel(ui.heading('Paused')+btn('Resume','play','mustard')+btn('Flight map','map')+btn('Smoke only · '+(r.T.guns==='smoke'?'On':'Off'),'smoke')+btn('Save and quit','quit')+r.log.slice(0,4).join('<br>')))
+ display('pause',panel(ui.heading('Paused')+btn('Resume','play','mustard')+btn('Flight map','map')+btn('Lamp · '+(r.lamp?'On':'Off'),'lamp')+btn('Smoke only · '+(r.T.guns==='smoke'?'On':'Off'),'smoke')+btn('Save and quit','quit')+r.log.slice(0,4).join('<br>')))
 }
 async function enter(run:Run){
  display('loading',panel('Preparing the flight…'))
  try{
- view??=new Scene(w);effects??=new Effects(view.scene)
+ view??=new Scene(w);effects??=new Effects(view.scene);sky??=new Sky(view)
  w.season=run.T.season
  await Promise.all([w.prepareFront(fronts.find(f=>f.key===run.T.front)!),w.prepare(run.f.x,run.f.z)])
- r=run;r.gear??=equipment();w.clearings=r.D.plan.tasks.flatMap(t=>t.at?[t.at]:[]);r.haz??=perimeter(w.front);registerHomes(w)
+ r=run;r.birds=flock(w);r.weak??=0;r.lamp??=true;r.gear??=equipment();w.clearings=r.D.plan.tasks.flatMap(t=>t.at?[t.at]:[]);r.haz??=perimeter(w.front);registerHomes(w)
  if(r.haz.grace>0){
  const p=r.f,x=p.x-200*Math.sin(p.yaw),z=p.z-200*Math.cos(p.yaw)
  if(w.inside(x,z)){p.x=x;p.z=z}
@@ -64,7 +66,12 @@ function morning(){r.phase='morning';display('morning',planning(w,r,true));save.
 function act(a:string){
  if(mode==='loading')return
  if(a==='title'||a==='quit'){save.now();title();return}
- if(a==='new'){void enter(fresh(fronts.find(f=>f.key==='chengi')!,newSeed()));return}
+ if(a==='new'){display('setup',ui.setup(newSeed()));return}
+ if(a==='start'){
+ const value=(id:string)=>(document.getElementById(id) as HTMLInputElement).value
+ const seed=value('seed').toLowerCase().replace(/[^a-z0-9-]/g,'')||newSeed()
+ void enter(fresh(fronts.find(f=>f.key===value('front'))!,seed,value('season') as import('./tuning').Season));return
+ }
  if(a==='resume'){
  const old=saves.loadRun() as Run
  if(old.haz?.shots.some(q=>q.active)||old.haz?.door){
@@ -89,7 +96,7 @@ function act(a:string){
  }
  if(a.startsWith('again')){
  const row=saves.runs()[+a.slice(5)]
- if(typeof row.seed==='string'&&/^[a-z0-9-]{1,32}$/i.test(row.seed))void enter(fresh(w.front,row.seed))
+ if(typeof row.seed==='string'&&/^[a-z0-9-]{1,32}$/i.test(row.seed))void enter(fresh(fronts.find(f=>f.key===row.start)||w.front,row.seed,row.season))
  return
  }
  if(!r)return
@@ -99,6 +106,7 @@ function act(a:string){
  else display(a,panel(text+btn('Back','past')))
  return
  }
+ if(a==='lamp'){r.lamp=!r.lamp;if(mode==='pause')pause();return}
  if(a==='smoke'){r.T.guns=r.T.guns==='on'?'smoke':'on';pause();return}
  if(a==='cards'){display(a,ui.upgrades(r));return}
  if(a.startsWith('card')){
@@ -153,7 +161,7 @@ function frame(){
  w.stream(f.x,f.z,f.yaw)
  Object.assign(render,f)
  for(const k of ['x','y','z','yaw','bank','pitch','view'] as const)render[k]=last[k]+(f[k]-last[k])*acc/STEP_S
- view.draw(render,D.t,r.walk,D.heli.teams,v=>{v.signals(D);effects.draw(v,r);traffic(v,r,effects)})
+ view.draw(render,D.t,r.walk,D.heli.teams,v=>{v.signals(D);effects.draw(v,r);traffic(v,r,effects);sky.draw(v,r)})
  if(D.t>=update){update=r.phase==='transfer'?0:D.t+.1;updateHud(w,r)}
  }
  requestAnimationFrame(frame)

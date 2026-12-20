@@ -5,7 +5,7 @@ export type Twist=keyof typeof TWISTS
 export type Kit=keyof typeof KIT
 export type Card={type:'heli',id:Bird}|{type:'kit',id:Kit,en:string,line:string}
 export type TourOptions={seed:string,season:Season,front:string,guns?:'on'|'smoke',pilot?:string}
-export type Tour=Required<TourOptions>&{day:number,daysHere:number,recentFronts:string[],lastBig:string|null,heli:Bird,kit:Kit[],marks:number,score:number,streak:number,bestStreak:number,leftFuel:Record<string,Record<string,number>>,parkAt:string|null,stats:{days:number,held:number,lost:number,landed:number,home:number,wounded:number,tasks:number,kept:number,wrecks:number,close:number,metres:number},track:number[][],over:{front:string,day:number,why:string}|null}
+export type Tour=Required<TourOptions>&{start?:string,day:number,daysHere:number,recentFronts:string[],lastBig:string|null,heli:Bird,kit:Kit[],marks:number,score:number,streak:number,bestStreak:number,leftFuel:Record<string,Record<string,number>>,parkAt:string|null,stats:{days:number,held:number,lost:number,landed:number,home:number,wounded:number,tasks:number,kept:number,wrecks:number,close:number,metres:number},track:number[][],over:{front:string,day:number,why:string}|null}
 export type Contact={t:number,post:string,strength:number,fallS:number}
 export type Job={id:string,kind:string,t:number,post:string,worth:number,deadlineS:number,at?:Point,searchM?:number,people?:number,big?:boolean,strength?:number,stages:{verb:string,site?:string,teams?:number,s?:number,people?:number,crates?:number,to?:string}[]}
 export type Task=Job&{stage:number,doneN:number,holdS:number,leftS:number,teams?:number,aboard?:number,home?:number,won?:boolean}
@@ -15,4 +15,3 @@ export type Day={plan:ReturnType<typeof import('./plan').planDay>,t:number,over:
 export type Event={kind:string,post?:string,strength?:number,litres?:number,n?:number,task?:string,type?:string,pts?:number,marks?:number}
 export type Location=Point&{kind:string,en:string,id:string}
 export type Call={kind:string,site:string,en:string,leftS:number,flyS:number,litresOut:number,km:number,late:boolean,worth:number,teams?:number,hold?:number,people?:number,big?:boolean,stage?:number}
-

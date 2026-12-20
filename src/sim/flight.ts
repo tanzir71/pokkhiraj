@@ -20,9 +20,9 @@ export function landable(w:World,x:number,z:number,key:Bird){
  }
  return max-min<=M.landUnderSlopeM
 }
-export function fly(w:World,f:Flight,dt:number,dx:number,dy:number,load=0,factor=1,drift=0,sling=false){
+export function fly(w:World,f:Flight,dt:number,dx:number,dy:number,load=0,factor=1,drift=0,sling=false,cloud=false,delayS=0){
  const h=HELIS[f.key],site=w.near(f.x,f.z,FLY.lowNearPostM),near=site&&Math.hypot(site.x-f.x,site.z-f.z)<MAP.zoomM
- const low=w.clearings.some(p=>(f.x-p.x)**2+(f.z-p.z)**2<FLY.lowNearPostM**2)||!f.high||site?.kind==='post'
+ const low=cloud||w.clearings.some(p=>(f.x-p.x)**2+(f.z-p.z)**2<FLY.lowNearPostM**2)||!f.high||site?.kind==='post'
  let x=(dx+dy)*Math.SQRT1_2,z=(dy-dx)*Math.SQRT1_2
  let turned=false
  if(f.turn<=0&&(x||z)){
@@ -51,7 +51,7 @@ export function fly(w:World,f:Flight,dt:number,dx:number,dy:number,load=0,factor
  f.pitch+=((moving?1:-1)*clamp(f.speed/max)*M.pitchDeg*Math.PI/180-f.pitch)*dt*6
  f.low=low||(!moving&&f.speed<M.creepMps)||!!(near&&f.speed<h.lowMps)
  f.safe=landable(w,f.x,f.z,f.key)
- if(!moving&&f.speed<M.landUnderMps&&f.safe)f.settle=clamp(f.settle+dt/M.settleS)
+ if(!moving&&f.speed<M.landUnderMps&&f.safe)f.settle=clamp(f.settle+dt/(M.settleS+delayS))
  else f.settle=0
  f.landed=f.settle>=1
  const ground=Math.max(0,w.ground(f.x,f.z))

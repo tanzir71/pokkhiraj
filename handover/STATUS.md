@@ -41,3 +41,11 @@ Changes and assumptions. The same action works from a low hover or a safe landin
 
 Next. Seasons, night flight and the other helicopters.
 
+## 6. Choose a season and fly all five helicopters
+
+Added a seed and front picker, seasonal twists, aircraft cards, floats, rain, fog, wind, night lighting, geese and kites. Started a rainy monsoon day and boarded without console errors.
+
+Changes and assumptions. Chil is the starter. The other birds appear as cards. Quiet radio rounds the two times rather than hiding them, as required by AGENTS.md.
+
+Next. Audio, offline mode, phone controls, settings, sharing and credits.
+
