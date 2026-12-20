@@ -1,3 +1,4 @@
+import {equipment,rescue} from './rescue'
 import {perimeter,hazards} from './hazards'
 import {newTour} from '../dispatch/tour'
 import {startDay,tick,act,lowFuel,leg,spec,calls,kgAboard,slowNow,seatsUsed,siteOf,postOf} from '../dispatch/front'
@@ -9,7 +10,7 @@ import {T} from '../ui/text.en'
 
 export function begin(front:Front,tour:Tour){
  const D=startDay(front,tour)
- return {haz:perimeter(front),T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'morning',walk:0,expanded:false,origin:front.key}
+ return {gear:equipment(),haz:perimeter(front),T:tour,D,f:aircraft(D.heli,tour.heli),guide:false,target:front.sites[0].id,metres:0,busy:0,wait:0,transfer:'',notice:'Board a team. Tap a call to fly there.',until:10,low:false,log:[] as string[],phase:'morning',walk:0,expanded:false,origin:front.key}
 }
 export type Run=ReturnType<typeof begin>
 export const fresh=(front:Front,seed:string)=>begin(front,newTour({front:front.key,seed,season:'autumn'}))
@@ -54,8 +55,10 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean,fire?
  if(f.landed&&distance(f,front.sites[0])<MAP.ringM)r.phase='morning'
  return false
  }
+ for(const task of D.tasks)if(task.at&&task.stages[task.stage]?.verb==='hold'&&distance(task.at,f)>65)task.holdS=Math.max(-dt,task.holdS-dt)
  for(const e of tick(front,t,D,dt))radio(w,r,e)
  if(D.over)return true
+ rescue(w,r)
  hazards(w,r,!!input.fire,input.aim)
  if(r.haz.hit){say(r,r.haz.hit);r.haz.hit=''}
  if(D.over||f!==r.f)return true
@@ -82,7 +85,7 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean,fire?
  if(input.manual)r.guide=false
  const landed=f.landed
  const load=kgAboard(h)/H.liftKg
- if(fly(w,f,dt,input.x,input.y,load,slowNow(D))){say(r,'Border ahead. Turning back.');r.guide=false}
+ if(fly(w,f,dt,input.x,input.y,load,slowNow(D),0,h.drums>0)){say(r,'Border ahead. Turning back.');r.guide=false}
  h.x=f.x;h.z=f.z
  if(!f.landed){
  r.expanded=false;h.at='';r.metres+=f.speed*dt
@@ -96,14 +99,15 @@ export function step(w:World,r:Run,input:{x:number,y:number,manual:boolean,fire?
  }
  }else if(!landed){
  r.guide=false
- const s=w.near(f.x,f.z,MAP.ringM)
+ const job=D.tasks.find(t=>t.at&&distance(t.at,f)<18)
+ const s=job?siteOf(front,D,job.id):w.near(f.x,f.z,MAP.ringM)
  if(s){
  act.landed(front,t,D,s.id,r.metres);r.metres=0
  if(D.camps[s.id])act.repair(D)
  if((D.camps[s.id]||postOf(D,s.id))&&(seatsUsed(h)||h.drums))service(w,r,'unload')
  else if(postOf(D,s.id))service(w,r,'pickup')
  if(D.camps[s.id])t.parkAt=s.id
- r.target=D.camps[s.id]?calls(front,t,D)[0]?.site||D.plan.posts[0]:Object.keys(D.camps).sort((a,b)=>distance(f,siteOf(front,D,a))-distance(f,siteOf(front,D,b)))[0]
+ if(!job)r.target=D.camps[s.id]?calls(front,t,D)[0]?.site||D.plan.posts[0]:Object.keys(D.camps).sort((a,b)=>distance(f,siteOf(front,D,a))-distance(f,siteOf(front,D,b)))[0]
  }
  }
  if(!r.low&&lowFuel(t,D)){say(r,T.radio.low_fuel());r.target=pumps(w,t,D)[0]?.id||'base'}

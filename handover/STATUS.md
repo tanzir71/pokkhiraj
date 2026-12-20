@@ -33,3 +33,11 @@ Changes and assumptions. Smoke only is in pause. Shooting checks nearby homes fr
 
 Next. Side missions, sling, winch and traffic.
 
+## 5. Fly supplies and rescue crews
+
+Enabled the dispatch task queue, including the three big jobs. Added flares, boats, people, a winch timer, drops and swinging fuel drums. Built and lifted off with drums without console errors.
+
+Changes and assumptions. The same action works from a low hover or a safe landing. Task clearings are open for access. Boats stay within locally clear water. People use simple movement.
+
+Next. Seasons, night flight and the other helicopters.
+

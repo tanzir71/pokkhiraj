@@ -2,14 +2,14 @@ import {loadPanel} from './planning'
 import {html,instruments,btn,panel} from './parts'
 import {calls,clock,spec,seatsUsed,siteOf} from '../dispatch/front'
 import {type Call} from '../dispatch/types'
-import {type World} from '../world/world'
+import {distance,type World} from '../world/world'
 import {T} from './text.en'
 import {type Run,pumps} from '../sim/run'
 import {C,icon} from './pixel'
 export const tone=(c:Call)=>c.late?C.red:c.leftS-c.flyS<35?C.mustard:C.mint
 export function row(c:Call,i:number,r:Run){
- const k=tone(c),flag=r.D.promises.some(q=>q.post===c.site),need=c.kind==='reinforce'?c.teams+' team'+(c.teams===1?'':'s'):c.kind==='wounded'?c.people+' hurt':c.kind==='pull_out'?'Evacuate':c.kind.replaceAll('_',' ')
- return `<div class="row g4"><button class="row g8 call" data-do="to:${c.site}" style="--tone:${k}"><i></i>${icon(flag?'flag':c.kind==='reinforce'?'post':'human',24,k)}<span class="t-title">${c.en}</span><span class="mut">${need}</span>${c.hold!==undefined?`<span style="width:22px;background:var(--raise)"><i style="display:block;height:6px;background:var(--tone);width:${c.hold}%"></i></span>`:""}<span class="spacer"></span><span>${T.time(c.flyS)}</span><span class="t-title time">${T.time(c.leftS)}</span></button>${c.kind==="reinforce"?btn(flag?"✓":String(i+1),"Digit"+(i+1),"slot"):""}</div>`
+ const task=r.D.tasks.find(t=>t.id===c.site),label=task?.aboard?'Fly home':c.en, k=tone(c),flag=r.D.promises.some(q=>q.post===c.site),need=c.kind==='reinforce'?c.teams+' team'+(c.teams===1?'':'s'):c.kind==='wounded'?c.people+' hurt':c.kind==='pull_out'?'Evacuate':task?.aboard?task.aboard+' aboard':c.people?c.people+' people':c.kind.replaceAll('_',' ')
+ return `<div class="row g4"><button class="row g8 call" data-do="to:${task?.aboard?(task.stages[task.stage].to==='base'?'base':r.D.plan.hub):c.site}" style="--tone:${k}"><i></i>${icon(flag?'flag':c.kind==='reinforce'?'post':'human',24,k)}<span class="t-title">${label}</span><span class="mut">${need}</span>${c.hold!==undefined?`<span style="width:22px;background:var(--raise)"><i style="display:block;height:6px;background:var(--tone);width:${c.hold}%"></i></span>`:""}<span class="spacer"></span><span>${T.time(c.flyS)}</span><span class="t-title time">${T.time(c.leftS)}</span></button>${c.kind==="reinforce"?btn(flag?"✓":String(i+1),"Digit"+(i+1),"slot"):""}</div>`
 }
 export function updateHud(w:World,r:Run){
  const {T:t,D:d,f}=r,h=d.heli,H=spec(t),list=calls(w.front,t,d),target=siteOf(w.front,d,r.target)||w.front.sites[0]
@@ -29,6 +29,12 @@ export function updateHud(w:World,r:Run){
  if(!r.expanded&&d.fuel[h.at]!==undefined)action+=btn('Refuel · '+Math.floor(d.fuel[h.at])+' L','fuel')
  if(post)action+=btn('Collect','pickup')+panel(post.lost?'Post left':`${post.teams.length} teams · ${Math.ceil(post.hold)}% held`)
  }
+ const task=d.tasks.find(q=>!q.aboard&&distance(f,siteOf(w.front,d,q.id))<18)
+ if(task&&!r.wait){
+ const stage=task.stages[task.stage]
+ if(stage)action+=stage.verb==='hold'?panel('Stay nearby · '+Math.ceil(30-task.holdS)+' s'):r.gear.lifting?panel('Lifting · '+Math.floor(r.gear.lift*100)+'%'):btn(T.stage[stage.verb as keyof typeof T.stage]+' · E','act','mustard')
+ }
+ if(!f.landed&&(h.drums||h.crates))action+=btn('Release · Q','discard')
  if(r.phase==='transfer')action=btn('Skip flight','skip','mustard');html('action',action)
  html('alerts',r.low?panel('Low fuel · '+(pumps(w,t,d).map(s=>btn(s.en+' '+Math.floor(d.fuel[s.id])+' L','to:'+s.id)).join('')||'Land for assistance')):'')
 }

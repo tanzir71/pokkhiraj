@@ -8,7 +8,7 @@ const kit = (tour:Tour, k:string) => tour.kit.filter((x) => x === k).length;
 export const spec = (tour:Tour) => { const h = HELIS[tour.heli]; return { ...h, id: tour.heli, tankL: Math.round(h.tankL * (1 + .25 * kit(tour, 'aux_tank'))), liftKg: Math.round(h.liftKg * (1 + .1 * kit(tour, 'blades'))), hull: Math.round(h.hull * (1 + .35 * kit(tour, 'armour'))), winch: ('winch' in h && h.winch) || kit(tour, 'winch') > 0 }; };
 
 export function startDay(front:Front, tour:Tour):Day {
-  const plan = planDay(front, { seed: tour.seed, day: tour.day, season: tour.season, lastBig: tour.lastBig }); plan.tasks=[]; const by = (id:string) => front.sites.find((s) => s.id === id)!; const H = spec(tour);
+  const plan = planDay(front, { seed: tour.seed, day: tour.day, season: tour.season, lastBig: tour.lastBig }); const by = (id:string) => front.sites.find((s) => s.id === id)!; const H = spec(tour);
   const camps:Day['camps'] = {}; for (const c of front.sites.filter((s) => s.kind === 'camp')) camps[c.id] = { ready: CAMP.teams + kit(tour, 'reserves'), resting: [] }; camps.base = { ready: CAMP.baseTeams, resting: [] };
   const fuel = { ...plan.fuel }; fuel.base += 260 * kit(tour, 'bowser'); const toPost = (c:string) => Math.min(...plan.posts.map((p) => dist(by(c), by(p)))); Object.keys(camps).filter((c) => c !== 'base').sort((a, b) => toPost(a) - toPost(b)).slice(0, kit(tour, 'field_pump')).forEach((c) => (fuel[c] += 360));
   for (const id in fuel) fuel[id] += Math.round((tour.leftFuel?.[front.key]?.[id] || 0) * FUEL.overnight * .5);
@@ -19,7 +19,7 @@ export function startDay(front:Front, tour:Tour):Day {
 }
 
 // ---------- questions the radio board asks
-export const siteOf = (front:Front, D:Day, id:string):Location => front.sites.find((s) => s.id === id) || (() => { const t = [...D.tasks, ...D.done].find((q) => q.id === id); return t ? { ...(t.at || front.sites.find((s) => s.id === t.post)!), id, kind: 'task', en: t.kind } : null!; })();
+export const siteOf = (front:Front, D:Day, id:string):Location => front.sites.find((s) => s.id === id) || (() => { const t = [...D.tasks, ...D.done].find((q) => q.id === id); return t ? { ...(t.at || front.sites.find((s) => s.id === t.post)!), id, kind: 'task', en: t.kind.replaceAll('_',' ') } : null!; })();
 export const postOf = (D:Day, id:string) => D.posts.find((p) => p.id === id)!;
 export const worthOf = (p:Post) => p.teams.reduce((s, t) => s + (t.onS > POST.tiredAfterS ? POST.tiredWorth : 1), 0) * (p.ammoLow ? POST.noAmmoWorth : 1);
 /** Attack strength right now: a door gun on them takes one off. */

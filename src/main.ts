@@ -1,3 +1,5 @@
+import {cargo,equipment} from './sim/rescue'
+import {traffic} from './render/traffic'
 import {Effects,registerHomes} from './render/hazards'
 import {perimeter} from './sim/hazards'
 import {trigger} from './ui/input'
@@ -40,7 +42,7 @@ async function enter(run:Run){
  view??=new Scene(w);effects??=new Effects(view.scene)
  w.season=run.T.season
  await Promise.all([w.prepareFront(fronts.find(f=>f.key===run.T.front)!),w.prepare(run.f.x,run.f.z)])
- r=run;r.haz??=perimeter(w.front);registerHomes(w)
+ r=run;r.gear??=equipment();w.clearings=r.D.plan.tasks.flatMap(t=>t.at?[t.at]:[]);r.haz??=perimeter(w.front);registerHomes(w)
  if(r.haz.grace>0){
  const p=r.f,x=p.x-200*Math.sin(p.yaw),z=p.z-200*Math.cos(p.yaw)
  if(w.inside(x,z)){p.x=x;p.z=z}
@@ -125,6 +127,8 @@ function act(a:string){
  if(a==='load')r.expanded=true
  if(a==='space'&&r.f.landed&&!r.expanded&&!r.D.heli.teams)service(w,r,'board')
  if(a==='ready'||a==='space')r.expanded=false
+ if(['act','discard','crate','drums'].includes(a))cargo(w,r,a)
+ if(a==='drop')cargo(w,r,'discard')
  if(a==='act')service(w,r,'pickup')
  if(['board','fuel','add','off','dump','pickup'].includes(a))service(w,r,a)
 }
@@ -149,7 +153,7 @@ function frame(){
  w.stream(f.x,f.z,f.yaw)
  Object.assign(render,f)
  for(const k of ['x','y','z','yaw','bank','pitch','view'] as const)render[k]=last[k]+(f[k]-last[k])*acc/STEP_S
- view.draw(render,D.t,r.walk,D.heli.teams,v=>{v.signals(D);effects.draw(v,r)})
+ view.draw(render,D.t,r.walk,D.heli.teams,v=>{v.signals(D);effects.draw(v,r);traffic(v,r,effects)})
  if(D.t>=update){update=r.phase==='transfer'?0:D.t+.1;updateHud(w,r)}
  }
  requestAnimationFrame(frame)

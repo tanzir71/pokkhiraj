@@ -82,4 +82,5 @@ button:hover,button:focus-visible{outline:2px solid var(--mint);outline-offset:2
 #hazard{top:22%;left:18px;color:var(--red);pointer-events:none}
 #hazard .box{flex-direction:row;padding:0 6px}
 #gun{bottom:160px;right:24px}
+#screen .btn{flex-shrink:0}#action .btn{flex-shrink:0}
 

@@ -74,4 +74,5 @@ export const MAP={turnM:110,ringM:16,clearM:32,zoomM:64,brakeM:70,queueMs:2,chun
 export type Bird=keyof typeof HELIS
 export type Season=keyof typeof SEASONS
 export const HAZARD={warningM:550,spacingM:70,exclusionM:120,shotEveryS:2.6,hitM:5,wireTopM:25,mastTopM:23,chimneyTopM:16,nestM:82,aimM:16,recoverS:2,resumeM:200,passMps:44,treeM:9}
+export const RESCUE={reachM:18,holdM:65,winchS:4,hoverS:7,slingDrag:.75,boatSpeedMps:4.5,clearM:26}
 

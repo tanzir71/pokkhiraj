@@ -29,6 +29,7 @@ export function scatterTile(world:World,ox:number,oz:number){
   const H_=(x:number,z:number,s=at(x,z))=>world.ground(x,z,s,pads[0]??null)
   const props: Prop[] = []
   function put(name: string, x: number, z: number, ry: number, s = 1, y: number | null = null) {
+    if(world.clearings.some(p=>(p.x-x)**2+(p.z-z)**2<26**2))return
     if(pads.some(p=>(x-p.x)**2+(z-p.z)**2<36**2))return
     if(/house|town_block/.test(name)&&world.near(x,z,220)?.kind==='post')return
     props.push({ name, x, y: y ?? H_(x, z), z, ry, s })

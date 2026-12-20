@@ -17,6 +17,7 @@ export function loadPanel(w:World,r:Run){
  ${bar(kg/lift,C.teal,26,8,10)}
  <div class="row g8">${btn('−','off','teal')}${h.teams} teams ${btn('+','board','teal')} ${c.ready} ready · ${c.resting.length} resting</div>
  <div class="row g8">${btn('−','dump','teal')}${Math.floor(h.fuelL)} L ${btn('+','add','teal')} ${Math.floor(D.fuel[h.at])} L here</div>
+ <div class="row g4">${btn('Crate '+h.crates,'crate','teal')}${btn('Drums '+h.drums,'drums','teal')}${h.crates||h.drums?btn('Off','discard','ink'):''}</div>
  <span class="${h.fuelL<need?'red':''}">${line}</span>
  ${btn('Ready · Space','ready','mustard')}`,'paper')
 }

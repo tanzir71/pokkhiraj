@@ -7,6 +7,7 @@ export function aircraft(p:Point,key:Bird='chil'){
 export type Flight=ReturnType<typeof aircraft>
 export function landable(w:World,x:number,z:number,key:Bird){
  const h=HELIS[key]
+ if(w.clearings.some(p=>(x-p.x)**2+(z-p.z)**2<18**2))return true
  if(w.near(x,z,MAP.clearM-h.padM*.5))return true
  let min=Infinity,max=-Infinity
  const wet=w.shore(x,z)>0
@@ -21,7 +22,7 @@ export function landable(w:World,x:number,z:number,key:Bird){
 }
 export function fly(w:World,f:Flight,dt:number,dx:number,dy:number,load=0,factor=1,drift=0,sling=false){
  const h=HELIS[f.key],site=w.near(f.x,f.z,FLY.lowNearPostM),near=site&&Math.hypot(site.x-f.x,site.z-f.z)<MAP.zoomM
- const low=!f.high||site?.kind==='post'
+ const low=w.clearings.some(p=>(f.x-p.x)**2+(f.z-p.z)**2<FLY.lowNearPostM**2)||!f.high||site?.kind==='post'
  let x=(dx+dy)*Math.SQRT1_2,z=(dy-dx)*Math.SQRT1_2
  let turned=false
  if(f.turn<=0&&(x||z)){
